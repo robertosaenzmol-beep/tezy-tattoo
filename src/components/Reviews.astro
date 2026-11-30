@@ -1,0 +1,29 @@
+---
+import { REVIEWS, RATING, STUDIO } from '../data/site.js';
+const stars = '★★★★★';
+---
+<section class="band" id="opiniones">
+  <div class="rvhead">
+    <div>
+      <h2>Lo que <em>dicen</em></h2>
+      <p class="hand" style="margin:6px 0 0">¡{RATING.google.count} opiniones!</p>
+    </div>
+    <div class="rvscore">
+      <div><b>{RATING.google.score}</b><span class="stars" aria-hidden="true">{stars}</span><small>{RATING.google.count} opiniones en Google</small></div>
+      <div><b>{RATING.fresha.score}</b><span class="stars" aria-hidden="true">{stars}</span><small>{RATING.fresha.count} valoraciones en Fresha</small></div>
+    </div>
+  </div>
+  <div class="rvtrack" id="rvtrack" tabindex="0" aria-label="Opiniones de clientes">
+    {REVIEWS.map((r) => (
+      <figure class="rv">
+        <span class="stars" aria-label="5 estrellas">{stars}</span>
+        <blockquote>“{r.text}”</blockquote>
+        <figcaption>{r.who}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="rvnav">
+    <div class="rvbtns"><button class="rvb" type="button" data-rv="-1" aria-label="Anterior">←</button><button class="rvb" type="button" data-rv="1" aria-label="Siguiente">→</button></div>
+    <a class="btn ghost" href={STUDIO.reviewsUrl} target="_blank" rel="noopener">Ver todas en Google</a>
+  </div>
+</section>
