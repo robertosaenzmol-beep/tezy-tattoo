@@ -1,12 +1,12 @@
 /* Panel de artistas — estilo Tezy tranquilo.
    Misma paleta y tipografías que la web, sin giros ni pegatinas: herramienta de uso diario.
    Primero portátil; por debajo de 900px el menú pasa arriba. */
-:root{color-scheme:dark;--bg:#222;--s1:#2a2b2d;--s2:#313235;--ink:#f8f8f8;--ash:#9a9a9c;--line:rgba(248,248,248,.14);--line2:rgba(248,248,248,.28);
-  --or:#e8862f;--or2:#f39a48;--gn:#a6bb5a;--rd:#e5664a;
-  --disp:'Archivo Black','Arial Black',sans-serif;--sans:'Archivo',system-ui,sans-serif;--ser:'Instrument Serif',Georgia,serif;--hand:'Caveat',cursive;
-  --c-ruben:#e8862f;--c-a2:#a6bb5a}
+:root{color-scheme:dark;--bg:#16171a;--s1:#1f2124;--s2:#282a2e;--ink:#ececec;--ash:#a3a6ab;--line:#2c2e32;--line2:#3d4045;
+  --or:#f08a24;--or2:#f5a25a;--gn:#b5d33d;--rd:#e5664a;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--disp:var(--sans);--ser:var(--sans);--hand:var(--sans);
+  --c-ruben:#f08a24;--c-a2:#b5d33d}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gn);outline-offset:2px}
 [hidden]{display:none!important}
@@ -207,3 +207,21 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   .dl{grid-template-columns:110px 1fr}
 }
 @media(prefers-reduced-motion:reduce){.drawer,.toast{transition:none}}
+
+/* Legibilidad: una sola letra (Inter), sin cursivas ni letra decorativa */
+.hand{font:400 14px/1.4 var(--sans)}
+.num{font:700 30px/1.1 var(--sans);letter-spacing:-.01em}
+.lcard h1{font:700 24px/1.2 var(--sans);letter-spacing:-.01em}
+.lnote{transform:none;font-size:13px}
+.brand b{font:700 16px/1.1 var(--sans)}
+.brand span{font:400 13px/1.2 var(--sans)}
+.top h2,.hello{font:700 26px/1.2 var(--sans);letter-spacing:-.01em}
+.hello em,.lcard h1 em{font:inherit}
+.calh b{font:700 18px/1.1 var(--sans)}
+.rem .d{font:600 15px/1.3 var(--sans)}
+.dh h2{font:700 24px/1.2 var(--sans)}
+.idea{font:400 16px/1.55 var(--sans);color:var(--ink);background:var(--s1);border-left:3px solid var(--or);padding:12px 14px;border-radius:0 8px 8px 0}
+.kpi .num{margin:6px 0 2px}
+.app{background:var(--bg)}
+.side{background:#121316}
+.wa{background:#132519;border-color:#2b5236}

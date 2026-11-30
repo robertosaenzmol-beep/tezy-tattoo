@@ -181,3 +181,90 @@ footer .f{display:flex;gap:12px;align-items:center}
 .sticky .btn{width:100%;--rt:-.6deg}
 @media(min-width:760px){.sticky{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.step.on,.done.on{animation:none}}
+
+/* =====================================================================
+   NEO-TRAD (nov 2026) — capa que sustituye el estilo "pegatinas".
+   Negro tinta, verde lima y naranja del logo, crema para el texto.
+   Títulos en script de tatuaje (Mr Dafoe), pintadas de spray (Sedgwick Ave),
+   botones y bloques con línea gorda y sombra desplazada, sin giros.
+   ===================================================================== */
+:root{--bg:#121212;--ink:#f3ead8;--cr:#f3ead8;--blk:#0b0b0b;--gr:#1d1d1d;--ash:#a29d93;--line:rgba(243,234,216,.2);
+  --or:#f08a24;--gn:#b5d33d;--lime:#b5d33d;
+  --disp:'Mr Dafoe','Brush Script MT',cursive;--bold:'Archivo',system-ui,sans-serif;--tag:'Sedgwick Ave Display','Marker Felt',cursive}
+body{background:var(--bg);color:var(--cr)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background:repeating-radial-gradient(circle at 30% 40%,rgba(243,234,216,.025) 0 2px,transparent 2px 9px)}
+main,section,footer,.sep{position:relative}
+
+/* Títulos script con doble sombra (tinta + naranja) */
+h2{font:400 clamp(52px,8vw,96px)/.95 var(--disp);letter-spacing:0;transform:none;color:var(--cr);text-shadow:3px 3px 0 var(--blk),6px 6px 0 var(--or)}
+h2 em{font:inherit;color:var(--gn);text-shadow:3px 3px 0 var(--blk),6px 6px 0 var(--or)}
+.word{font-weight:400;gap:.22em}
+@media(max-width:759px){.word{gap:0}.heroft .acts{margin-top:72px}}
+.word .t1,.word .t2{font:400 1em/1 var(--disp);letter-spacing:0;transform:none;text-shadow:.03em .03em 0 var(--blk),.06em .06em 0 var(--or)}
+.word .t2{color:var(--gn)}
+@media(min-width:760px){.word .t1{transform:none}}
+.lead{color:var(--cr)}
+
+/* Pintadas de spray (antes notas a mano) */
+.hand{font:400 clamp(24px,2.8vw,34px)/1 var(--tag);color:var(--gn);text-shadow:0 0 8px rgba(181,211,61,.45);display:inline-flex;flex-direction:column;align-items:flex-start;gap:0}
+.hand::after{content:"";display:block;width:100%;height:20px;margin-top:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cg stroke='%23b5d33d' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M18 2v12'/%3E%3Cpath d='M57 2v6'/%3E%3Cpath d='M104 2v16'/%3E%3Cpath d='M151 2v9'/%3E%3Cpath d='M183 2v5'/%3E%3C/g%3E%3C/svg%3E") no-repeat left top/100% 100%;opacity:.85}
+.hand svg{width:44px;height:26px}
+.anno-h{top:-58px;transform:rotate(-7deg)}
+.sep-t{font-size:clamp(26px,3vw,34px)}
+
+/* Botones: píldora con línea gorda y sombra desplazada */
+.btn{--rt:0deg;transform:none;min-height:50px;padding:12px 24px;border:3px solid var(--blk);border-radius:999px;background:var(--cr);color:var(--blk);font:800 16px/1 var(--bold);box-shadow:4px 4px 0 var(--blk),4px 4px 0 3px var(--cr)}
+.btn.or{background:var(--or);color:var(--blk);box-shadow:4px 4px 0 var(--blk),4px 4px 0 3px var(--cr)}
+.btn.ghost{background:var(--gn);color:var(--blk);border:3px solid var(--blk);border-radius:999px;font:800 16px/1 var(--bold);box-shadow:4px 4px 0 var(--blk),4px 4px 0 3px var(--cr)}
+@media(hover:hover){
+  .btn:hover,.btn.ghost:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--blk),2px 2px 0 3px var(--cr);background:var(--cr);color:var(--blk)}
+  .btn.or:hover{background:#ff9d3d;box-shadow:2px 2px 0 var(--blk),2px 2px 0 3px var(--cr)}
+  .chip:hover{border-color:var(--gn)}
+  .row:hover b{color:var(--gn)}
+}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--blk),0 0 0 3px var(--cr)}
+.artist .btn,.artist .btn.ghost{font-size:14px;min-height:44px;padding:9px 16px}
+.row a.btn{font-size:15px;min-height:44px;padding:8px 18px}
+.bzbar .btn{font-size:15px;min-height:44px}
+
+/* Chips: píldora, una sola letra */
+.chip,.chip:nth-child(3n+2),.chip:nth-child(3n){font:600 15px/1.1 var(--bold);border-radius:999px;border:2px solid var(--line);transform:none}
+.chip[aria-pressed=true]{background:var(--gn);border-color:var(--gn);color:var(--blk)}
+.chip.zs[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--blk)}
+
+/* Portfolio: marcos gordos, sombra de color alterna, sin giros ni cinta */
+.tile{transform:none;border-radius:16px;border:3px solid var(--cr);box-shadow:6px 6px 0 var(--or)}
+.tile:nth-child(even){box-shadow:6px 6px 0 var(--gn)}
+.tile .in{border-radius:13px}
+.tape{display:none}
+@media(hover:hover){.tile:hover{transform:translate(-2px,-2px)}}
+.tile .cap button{font:800 13px/1 var(--bold);border-radius:999px;background:var(--gn);color:var(--blk);transform:none;min-height:36px;padding:6px 14px}
+.tile .cap button:hover{background:var(--or)}
+
+/* Artistas */
+.artist .ph,.artist:nth-child(2) .ph{transform:none;border-radius:16px;border:3px solid var(--cr);box-shadow:6px 6px 0 var(--or)}
+.artist:nth-child(2) .ph{box-shadow:6px 6px 0 var(--gn)}
+.artist h3{font:400 clamp(46px,5vw,60px)/1 var(--disp);text-shadow:3px 3px 0 var(--blk),5px 5px 0 var(--or)}
+.artist{border-top:2px solid var(--line)}
+
+/* Formulario */
+.q{font:400 clamp(40px,5vw,54px)/1 var(--disp);text-shadow:2px 2px 0 var(--blk),4px 4px 0 var(--or)}
+textarea,input[type=text],input[type=tel]{border-radius:14px;border:2px solid var(--line);background:#191919}
+textarea:focus,input:focus{border-color:var(--gn)}
+.drop{border-radius:14px;border:2px dashed var(--line)}
+.prog{height:6px;border-radius:3px;background:#262626}
+.prog i{background:linear-gradient(90deg,var(--gn),var(--or))}
+.bz{border-radius:16px;border:3px solid var(--cr);box-shadow:6px 6px 0 var(--gn)}
+.bzl{font:400 26px/1 var(--tag);color:var(--gn);transform:rotate(-4deg)}
+.done h3{font:400 clamp(48px,6vw,68px)/1 var(--disp);transform:none;text-shadow:3px 3px 0 var(--blk),6px 6px 0 var(--or)}
+.demo{border-radius:14px;border:2px dashed var(--gn)}
+
+/* Contacto, logo y pie */
+.rows{border-top:3px solid var(--cr)}
+.row{border-bottom:2px solid var(--line)}
+.meta img,footer img{border-radius:14px;transform:rotate(-4deg);box-shadow:0 0 0 3px var(--cr),5px 5px 0 3px var(--or)}
+.studio .txt{background:linear-gradient(0deg,rgba(18,18,18,.96) 30%,transparent)}
+#inicio::after{background:radial-gradient(ellipse at 80% 15%,rgba(181,211,61,.16),transparent 45%),radial-gradient(ellipse at 10% 90%,rgba(240,138,36,.2),transparent 50%),linear-gradient(180deg,rgba(18,18,18,.25) 0%,rgba(18,18,18,0) 30%,rgba(18,18,18,0) 55%,rgba(18,18,18,.9) 100%)}
+.sticky{background:linear-gradient(0deg,rgba(18,18,18,.96) 60%,transparent)}
+.dots a{border:2px solid var(--cr)}
+.dots a.on{background:var(--gn);border-color:var(--gn)}

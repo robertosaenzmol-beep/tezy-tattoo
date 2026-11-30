@@ -6,7 +6,7 @@ function fit(){
   const vw=innerWidth,mobile=vw<760;word.style.fontSize='100px';
   const spans=[...word.children];
   const w=mobile?Math.max(...spans.map(s=>s.getBoundingClientRect().width)):spans.reduce((a,s)=>a+s.getBoundingClientRect().width,0)+parseFloat(getComputedStyle(word).columnGap||0);
-  const pad=Math.max(vw*.05,18)*2;word.style.fontSize=(100*(vw-pad)*.97/w)+'px';
+  const pad=Math.max(vw*.05,18)*2;word.style.fontSize=(100*(vw-pad)*.9/w)+'px';
 }
 (document.fonts?document.fonts.ready:Promise.resolve()).then(fit);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fit,120)});

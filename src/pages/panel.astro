@@ -1,10 +1,8 @@
 ---
-import '@fontsource/archivo/400.css';
-import '@fontsource/archivo/500.css';
-import '@fontsource/archivo/700.css';
-import '@fontsource/archivo-black/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource/caveat/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import '../styles/panel.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-tezy.jpg';
@@ -24,7 +22,7 @@ import { USERS } from '../data/demo.js';
   <main class="login" id="login">
     <form class="lcard" id="lform">
       <Image src={logo} alt="Tezy Tattoo" width={128} height={128} class="llogo" loading="eager" />
-      <h1>Panel <em>de artistas</em></h1>
+      <h1>Panel de artistas</h1>
       <p class="muted">Solo para el equipo de Tezy Tattoo.</p>
       <label class="fl" for="lemail">Correo</label>
       <select id="lemail" class="inp">
@@ -33,7 +31,7 @@ import { USERS } from '../data/demo.js';
       <label class="fl" for="lpass">Contraseña</label>
       <input id="lpass" class="inp" type="password" value="demo-tezy" autocomplete="off" />
       <button class="btn or" type="submit">Entrar</button>
-      <p class="hand lnote">demo: entra con cualquier usuario ↑</p>
+      <p class="muted lnote">Demo: entra con cualquier usuario.</p>
     </form>
   </main>
 
