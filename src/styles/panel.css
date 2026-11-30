@@ -225,3 +225,41 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .app{background:var(--bg)}
 .side{background:#121316}
 .wa{background:#132519;border-color:#2b5236}
+
+/* =====================================================================
+   Modo claro / oscuro. El oscuro es el de siempre; el claro cambia
+   las variables. Se elige con el botón y se recuerda en el navegador.
+   ===================================================================== */
+:root{--side:#121316;--drawer:#1b1c1f;--onacc:#1b1b1b;--req:#dcdcdc;--wa-bg:#132519;--wa-bd:#2b5236;--login:radial-gradient(ellipse at 50% 30%,#2b2d31,#16171a 70%);
+  --t-ig:#d7bdf0;--t-igb:#c7a2e8;--t-wa:#c4d48c;--t-web:#f3b277;--t-g:#b5cdf0;--t-gb:#8fb4e8;--ok:var(--gn);--orx:var(--or);--unread:rgba(240,138,36,.55);--stripe:rgba(248,248,248,.06);--scrim:rgba(0,0,0,.5)}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f1;--s1:#ffffff;--s2:#ececea;--ink:#1a1b1e;--ash:#5c6066;--line:#e1e1dd;--line2:#c8c8c3;
+  --side:#fafaf8;--drawer:#ffffff;--req:#33353a;--wa-bg:#eef7e6;--wa-bd:#b6d695;--login:radial-gradient(ellipse at 50% 30%,#ffffff,#e9e9e5 70%);
+  --t-ig:#7a3db0;--t-igb:#b896db;--t-wa:#4c680a;--t-web:#a9560a;--t-g:#2b5ea6;--t-gb:#93b6e6;--ok:#4c680a;--orx:#a9560a;--gn:#9cc02a;--unread:rgba(224,118,18,.65);--stripe:rgba(26,27,30,.06);--scrim:rgba(20,20,20,.3)}
+.login{background:var(--login)}
+.side{background:var(--side)}
+.drawer{background:var(--drawer)}
+.scrim{background:var(--scrim)}
+.req p{color:var(--req)}
+.req.unread{border-color:var(--unread)}
+.wa{background:var(--wa-bg);border-color:var(--wa-bd)}
+.tag.o-Instagram{border-color:var(--t-igb);color:var(--t-ig)}
+.tag.o-WhatsApp{border-color:var(--gn);color:var(--t-wa)}
+.tag.o-Web{border-color:var(--or);color:var(--t-web)}
+.tag.o-Google{border-color:var(--t-gb);color:var(--t-g)}
+.ok{color:var(--ok)}
+.sched,.kpi.hot .num,.calh.today b{color:var(--orx)}
+.fchip[aria-pressed=true]{color:var(--bg)}
+.toast{background:var(--ink);color:var(--bg)}
+.refs span{background:repeating-linear-gradient(135deg,var(--stripe) 0 1px,transparent 1px 10px),var(--s2)}
+.idea{color:var(--ink)}
+:root[data-theme=light] .kpi,:root[data-theme=light] .card,:root[data-theme=light] .req,:root[data-theme=light] .tw,:root[data-theme=light] .cal,:root[data-theme=light] .lcard{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+:root[data-theme=light] .bar i b{background:var(--ink)}
+:root[data-theme=light] .bar:first-child i b{background:var(--or)}
+
+/* Botón de tema */
+.theme{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line2);background:transparent;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink)}
+.theme:hover{border-color:var(--ink)}
+.theme svg{width:16px;height:16px}
+.who .theme{width:100%;justify-content:center;margin-top:10px}
+.login .theme{position:fixed;top:16px;right:16px}
+@media(max-width:900px){.who .theme{width:auto;margin:0}.who .theme span{display:none}}

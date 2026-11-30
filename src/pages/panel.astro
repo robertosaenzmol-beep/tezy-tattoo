@@ -16,10 +16,15 @@ import { USERS } from '../data/demo.js';
   <meta name="robots" content="noindex, nofollow">
   <title>Panel · Tezy Tattoo</title>
   <link rel="icon" href="/favicon.jpg">
+  <script is:inline>
+    try { var t = localStorage.getItem('tezy-panel-theme'); } catch (e) {}
+    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  </script>
 </head>
 <body>
   <!-- LOGIN (demo) -->
   <main class="login" id="login">
+    <button class="theme" type="button" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"></svg><span></span></button>
     <form class="lcard" id="lform">
       <Image src={logo} alt="Tezy Tattoo" width={128} height={128} class="llogo" loading="eager" />
       <h1>Panel de artistas</h1>
@@ -45,6 +50,7 @@ import { USERS } from '../data/demo.js';
         <select id="asuser" class="inp sm">
           {USERS.map((u) => <option value={u.id}>{u.name}{u.role === 'admin' ? ' (todo el estudio)' : ''}</option>)}
         </select>
+        <button class="theme" type="button" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"></svg><span></span></button>
         <button class="link" id="logout" type="button">Cerrar sesión</button>
       </div>
     </aside>
