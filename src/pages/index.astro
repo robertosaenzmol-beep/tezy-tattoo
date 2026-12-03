@@ -5,17 +5,18 @@ import Icon from '../components/Icon.astro';
 import Quote from '../components/Quote.astro';
 import { STUDIO, RATING, REVIEWS, ARTISTS, THEMES, WORKS, STRIP, HERO_PHOTO, HOURS_TEXT, waLink } from '../data/site.js';
 import { photo } from '../data/photos.js';
+import heroImg from '../assets/fotos/hero-chimpance.jpg';
 const stripItems = [...STRIP, ...STRIP]; // duplicada para el bucle infinito
 const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
 ---
 <Base>
-  <!-- 1 · Hero -->
+  <!-- 1 · Hero: texto a la izquierda, foto limpia a la derecha -->
   <section class="hero" id="inicio">
-    <div class="bg"><Image src={photo(HERO_PHOTO)} alt="Tatuaje realista de un chimpancé en blanco y negro, hecho en Tezy Tattoo" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" /></div>
-    <div class="in">
-      <p class="eyebrow">Estudio de tatuaje · San Sebastián de los Reyes</p>
-      <h1 class="h1">Realismo para<br />toda la vida<span class="sign">{STUDIO.tagline}</span></h1>
-      <div class="acts">
+    <div class="txt">
+      <p class="eyebrow rise"><span class="bullet" aria-hidden="true">T</span>Estudio de tatuaje · San Sebastián de los Reyes</p>
+      <h1 class="h1 rise" style="text-wrap:balance">Realismo para toda la vida</h1>
+      <span class="sign rise">{STUDIO.tagline}</span>
+      <div class="acts rise">
         <a class="btn ac" href="#presupuesto">Pide presupuesto <Icon name="arrow" /></a>
         <a class="btn" href={waLink('Hola Tezy, vengo de la web y quiero información.')} target="_blank" rel="noopener">WhatsApp</a>
       </div>
@@ -25,6 +26,11 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
         <span>{STUDIO.address}, Sanse</span>
       </div>
     </div>
+    <figure class="ph" id="hero-ph" data-eyes="0.337,0.382 0.641,0.373">
+      <Image class="base" src={heroImg} alt="Tatuaje realista de un chimpancé en blanco y negro, hecho en Tezy Tattoo" widths={[800, 1092]} sizes="(max-width:860px) 100vw, 55vw" loading="eager" />
+      <Image class="eyes" src={heroImg} alt="" aria-hidden="true" widths={[800, 1092]} sizes="(max-width:860px) 100vw, 55vw" loading="eager" />
+      <figcaption><span class="stk">Black &amp; grey</span></figcaption>
+    </figure>
   </section>
 
   <!-- 2 · Tira de trabajos -->
@@ -32,24 +38,37 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
     <div class="track">
       {stripItems.map((f, i) => (
         <a href={`/trabajos/#${f}`} tabindex={i >= STRIP.length ? -1 : undefined} aria-hidden={i >= STRIP.length ? 'true' : undefined}>
-          <Image src={photo(f)} alt={WORKS.find((w) => w.file === f).title} widths={[300, 500]} sizes="250px" />
+          <Image src={photo(f)} alt={WORKS.find((w) => w.file === f).title} widths={[300, 500]} sizes="230px" /><span class="stk">{WORKS.find((w) => w.file === f).title}</span>
         </a>
       ))}
     </div>
   </section>
 
+  <!-- Línea de metro: recorrido de la página -->
+  <nav class="wrap metro" aria-label="Recorrido de la página">
+    <ol id="metro">
+      <li><i></i><a href="#trabajos">Trabajos</a></li>
+      <li><i></i><a href="#artistas">Artistas</a></li>
+      <li><i></i><a href="#estudio">Estudio</a></li>
+      <li><i></i><a href="#presupuesto">Presupuesto</a></li>
+      <li><i></i><a href="#visitanos">Visítanos</a></li>
+    </ol>
+  </nav>
+
   <!-- 3 · Trabajos por temas -->
-  <section class="sec">
+  <section class="sec" id="trabajos" style="padding-top:clamp(40px,6vw,80px)">
     <div class="wrap">
-      <div class="sec-head">
-        <div><p class="eyebrow">Trabajos</p><h2 class="h2">Hechos aquí<span class="sign">cada pieza, única</span></h2></div>
+      <div class="sec-head rv">
+        <div><p class="eyebrow"><span class="bullet">1</span>Trabajos</p><h2 class="h2">Hechos aquí</h2><span class="sign">cada pieza, única</span></div>
         <a class="link" href="/trabajos/">Ver todos los trabajos →</a>
       </div>
       <div class="themes">
-        {THEMES.map((t) => (
-          <a class="theme" href={`/trabajos/#${t.id}`}>
+        {THEMES.map((t, i) => (
+          <a class="theme rv" href={`/trabajos/#${t.id}`}>
             <Image src={photo(t.cover)} alt="" widths={[400, 700]} sizes="(max-width:760px) 50vw, 33vw" />
-            <span>{t.name}<small>{count(t.id)} trabajos</small></span>
+            <span class="bullet" aria-hidden="true">{i + 1}</span>
+            <span class="t"><b>{t.name}</b><small>{count(t.id)} trabajos →</small></span>
+            <i class="bar"></i>
           </a>
         ))}
       </div>
@@ -59,8 +78,8 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   <!-- 4 · Quién tatúa -->
   <section class="sec" id="artistas" style="padding-top:0">
     <div class="wrap">
-      <div class="sec-head"><div><p class="eyebrow">El equipo</p><h2 class="h2">Quién tatúa<span class="sign">elige tu artista</span></h2></div></div>
-      <div class="artists">
+      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">2</span>El equipo</p><h2 class="h2">Quién tatúa</h2><span class="sign">elige tu artista</span></div></div>
+      <div class="artists rv">
         {ARTISTS.map((a) => (
           <article class="artist">
             <div class="ph"><Icon name="person" /></div>
@@ -78,8 +97,8 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   <!-- 5 · Cómo funciona -->
   <section class="sec" id="estudio" style="padding-top:0">
     <div class="wrap">
-      <div class="sec-head"><div><p class="eyebrow">Cómo trabajamos</p><h2 class="h2">Así de fácil<span class="sign">no hace falta tenerlo claro</span></h2></div></div>
-      <div class="steps">
+      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">3</span>Cómo trabajamos</p><h2 class="h2">Así de fácil</h2><span class="sign">no hace falta tenerlo claro</span></div></div>
+      <div class="steps rv">
         <div class="step"><b>01</b><h3>Nos cuentas tu idea</h3><p>Por la web o por WhatsApp, con tus palabras y alguna foto de referencia si la tienes.</p></div>
         <div class="step"><b>02</b><h3>Te damos presupuesto</h3><p>Un artista del estudio lo revisa y te responde con precio, sesiones y fechas libres.</p></div>
         <div class="step"><b>03</b><h3>Diseñamos y tatuamos</h3><p>Ajustamos el diseño contigo y reservas tu cita. El día de la sesión solo tienes que venir.</p></div>
@@ -89,9 +108,9 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
 
   <!-- 6 · Opiniones -->
   <section class="sec" style="padding-top:0">
-    <div class="wrap revs">
+    <div class="wrap revs rv">
       <div class="score">
-        <p class="eyebrow">Opiniones</p>
+        <p class="eyebrow"><span class="bullet">4</span>Opiniones</p>
         <b>{RATING.score}</b><span class="stars" aria-label="5 estrellas">★★★★★</span>
         <p>{RATING.count} reseñas en Google</p>
         <a class="link" href={STUDIO.reviewsUrl} target="_blank" rel="noopener">Leer todas →</a>
@@ -103,11 +122,11 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   </section>
 
   <!-- 7 · Presupuesto -->
-  <section class="sec" id="presupuesto" style="background:#0e0e0e;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <section class="sec" id="presupuesto" style="background:#0c0b0a;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
     <div class="wrap quote">
       <div>
-        <p class="eyebrow">Presupuesto sin compromiso</p>
-        <h2 class="h2">Cuéntanos<br />tu idea<span class="sign">en un minuto</span></h2>
+        <p class="eyebrow"><span class="bullet">5</span>Presupuesto sin compromiso</p>
+        <h2 class="h2">Cuéntanos<br />tu idea</h2><span class="sign">en un minuto</span>
         <p class="lead">Contesta unas preguntas rápidas y te respondemos por WhatsApp con precio y fechas.</p>
         <ul class="promise">
           <li>¿Algo pequeño, como una palabra o una fecha? Tienes un camino exprés.</li>
@@ -122,7 +141,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   <!-- 8 · Visítanos -->
   <section class="sec" id="visitanos">
     <div class="wrap">
-      <div class="sec-head"><div><p class="eyebrow">Visítanos</p><h2 class="h2">El estudio<span class="sign">en Sanse</span></h2></div></div>
+      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">6</span>Visítanos</p><h2 class="h2">El estudio</h2><span class="sign">en Sanse</span></div></div>
       <div class="visit">
         <ul class="info">
           <li><span>Dirección</span><span><b>{STUDIO.address}</b><br />{STUDIO.postal} {STUDIO.city}<br /><a class="link" style="display:inline-block;margin-top:10px" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Cómo llegar →</a></span></li>

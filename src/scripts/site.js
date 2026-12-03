@@ -36,3 +36,43 @@ if (map && btn) btn.addEventListener('click', () => {
   const f = document.createElement('iframe'); f.src = map.dataset.embed; f.title = 'Mapa de Tezy Tattoo'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade';
   map.innerHTML = ''; map.append(f);
 });
+
+/* Ojos del chimpancé: el iris conserva su color sobre la foto en blanco y negro.
+   Las coordenadas (0–1) van en data-eyes; la foto usa object-fit: cover y posición 50% 30%. */
+(function heroEyes() {
+  const fig = document.getElementById('hero-ph'); if (!fig) return;
+  const img = fig.querySelector('img.base');
+  const E = fig.dataset.eyes.split(' ').map((p) => p.split(',').map(Number));
+  const place = () => {
+    if (!img.naturalWidth) return;
+    const fw = fig.clientWidth, fh = fig.clientHeight, s = Math.max(fw / img.naturalWidth, fh / img.naturalHeight);
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s, ox = (fw - dw) * 0.5, oy = (fh - dh) * 0.3;
+    E.forEach(([x, y], i) => { fig.style.setProperty(`--e${i + 1}x`, `${ox + x * dw}px`); fig.style.setProperty(`--e${i + 1}y`, `${oy + y * dh}px`); });
+    fig.style.setProperty('--er', `${0.045 * dw}px`);
+    fig.classList.add('eyes-on');
+  };
+  if (img.complete) place(); else img.addEventListener('load', place);
+  addEventListener('resize', place);
+})();
+
+/* Aparición suave de secciones al hacer scroll */
+(function reveal() {
+  const els = document.querySelectorAll('.rv'); if (!els.length) return;
+  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+  els.forEach((e) => io.observe(e));
+})();
+
+/* Línea de metro: marca la sección por la que vas */
+(function metro() {
+  const ol = document.getElementById('metro'); if (!ol) return;
+  const lis = [...ol.children];
+  const secs = lis.map((li) => document.querySelector(li.querySelector('a').getAttribute('href')));
+  const tick = () => {
+    const mid = innerHeight * 0.45; let idx = -1;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < mid) idx = i; });
+    ol.style.setProperty('--p', `${idx <= 0 ? 4 : (idx / (lis.length - 1)) * 100}%`);
+    lis.forEach((li, i) => { li.classList.toggle('on', i <= idx); li.classList.toggle('cur', i === Math.max(0, idx)); });
+  };
+  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+})();
