@@ -5,10 +5,20 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const VIEWS = [
-  ['resumen', 'Resumen'], ['solicitudes', 'Solicitudes'], ['presupuestos', 'Por presupuestar'],
-  ['agenda', 'Agenda'], ['clientes', 'Clientes'], ['recordatorios', 'Recordatorios'],
+  ['resumen', 'Resumen', 'Inicio'], ['solicitudes', 'Solicitudes', 'Bandeja'], ['presupuestos', 'Presupuestos', 'Precios'],
+  ['agenda', 'Agenda', 'Agenda'], ['clientes', 'Clientes', 'Clientes'], ['recordatorios', 'Recordatorios', 'Avisos'],
 ];
 const COLOR = { ruben: 'var(--c-ruben)', a2: 'var(--c-a2)' };
+const ICON = {
+  resumen: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
+  solicitudes: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',
+  presupuestos: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  agenda: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clientes: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  recordatorios: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
 const userById = (id) => USERS.find((u) => u.id === id);
 const first = (n) => n.split(' ')[0];
 const initials = (n) => n.split(' ').map((p) => p[0]).slice(0, 2).join('');
@@ -53,9 +63,9 @@ function renderMenu() {
   const v = view(), my = mine();
   const unread = my.filter((c) => state.unread.has(c.id)).length;
   const toQuote = my.filter((c) => c.stage === 'nueva').length;
-  $('#menu').innerHTML = VIEWS.map(([id, label]) => {
+  $('#menu').innerHTML = VIEWS.map(([id, label, short]) => {
     const b = id === 'solicitudes' && unread ? `<span class="badge">${unread}</span>` : id === 'presupuestos' && toQuote ? `<span class="badge">${toQuote}</span>` : '';
-    return `<a href="#${id}" class="${v === id ? 'on' : ''}">${label}${b}</a>`;
+    return `<a href="#${id}" class="${v === id ? 'on' : ''}"${v === id ? ' aria-current="page"' : ''}><span class="ic">${icon(id)}</span><span class="lb">${label}</span><span class="lbs">${short}</span>${b}</a>`;
   }).join('');
 }
 
@@ -77,7 +87,7 @@ function vResumen() {
     return `<tr><td><span class="tag" style="border-color:${COLOR[a.id]}">${esc(a.name)}</span></td><td class="r">${cs.filter((c) => c.stage === 'nueva').length}</td><td class="r">${cs.filter((c) => c.stage === 'presupuestada' || c.stage === 'senal').length}</td><td class="r">${cs.filter((c) => c.stage === 'cita').length}</td><td class="r">${prev.toLocaleString('es-ES')} €</td></tr>`;
   }).join('');
   return `
-  <div class="top"><div><h1 class="hello">Hola, <em>${esc(isAdmin() ? 'equipo' : first(u.name))}</em></h1>
+  <div class="top"><div><h1 class="hello">Hola, <em>${esc(isAdmin() ? 'equipo' : u.name)}</em></h1>
     <p class="sub">${esc(fLong(NOW))} · ${unread.length ? `${unread.length} solicitud${unread.length > 1 ? 'es' : ''} sin leer` : 'todo al día'}${isAdmin() ? ' · viendo todo el estudio' : ''}</p></div>
     <span class="demo-tag">Demo con datos de ejemplo</span></div>
   <div class="kpis">
@@ -142,7 +152,7 @@ function vAgenda() {
   const evs = mine().filter((c) => c.stage === 'cita' && c.appt && days.includes(c.appt.d));
   const hours = Array.from({ length: H1 - H0 }, (_, i) => H0 + i);
   const head = days.map((d) => { const dt = dayDate(d); return `<div class="calh ${d === TODAY_IDX ? 'today' : ''}">${esc(dt.toLocaleDateString('es-ES', { weekday: 'short' }))}<b>${dt.getDate()}</b></div>`; }).join('');
-  const cols = days.map((d) => `<div class="dcol">${hours.map(() => '<div class="slot"></div>').join('')}${evs.filter((c) => c.appt.d === d).map((c) => `<button class="ev" data-open="${c.id}" style="top:${(c.appt.hour - H0) * ROW + 2}px;height:${c.appt.dur * ROW - 4}px;background:${COLOR[c.artist]}"><b>${esc(c.name)}</b>${fHour(c.appt.hour)}–${fHour(c.appt.hour + c.appt.dur)}<br>${esc(c.zones[0].split(' ·')[0])}</button>`).join('')}</div>`).join('');
+  const cols = days.map((d) => `<div class="dcol">${hours.map(() => '<div class="slot"></div>').join('')}${evs.filter((c) => c.appt.d === d).map((c) => `<button class="ev" data-open="${c.id}" style="top:${(c.appt.hour - H0) * ROW + 2}px;height:${c.appt.dur * ROW - 4}px;--evc:${COLOR[c.artist]}"><b>${esc(c.name)}</b>${fHour(c.appt.hour)}–${fHour(c.appt.hour + c.appt.dur)}<br>${esc(c.zones[0].split(' ·')[0])}</button>`).join('')}</div>`).join('');
   return `
   <div class="top"><div><h2>Agenda</h2><p class="sub">${esc(fDay(dayDate(days[0])))} – ${esc(fDay(dayDate(days[5])))}</p></div>
     <div class="filters"><button class="fchip" data-wk="0" aria-pressed="${w === 0}">Esta semana</button><button class="fchip" data-wk="1" aria-pressed="${w === 1}">Semana que viene</button></div></div>

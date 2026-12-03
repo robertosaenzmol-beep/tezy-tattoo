@@ -1,24 +1,148 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import NavDots from '../components/NavDots.astro';
-import Hero from '../components/Hero.astro';
-import Portfolio from '../components/Portfolio.astro';
-import Studio from '../components/Studio.astro';
-import IdeaForm from '../components/IdeaForm.astro';
-import Contact from '../components/Contact.astro';
-import Reviews from '../components/Reviews.astro';
-import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import Quote from '../components/Quote.astro';
+import { STUDIO, RATING, REVIEWS, ARTISTS, THEMES, WORKS, STRIP, HERO_PHOTO, HOURS_TEXT, waLink } from '../data/site.js';
+import { photo } from '../data/photos.js';
+const stripItems = [...STRIP, ...STRIP]; // duplicada para el bucle infinito
+const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
 ---
 <Base>
-  <NavDots />
-  <Hero />
-  <Portfolio />
-  <Studio />
-  <Reviews />
-  <IdeaForm />
-  <Contact />
-  <Footer />
-  <script>
-    import '../scripts/main.js';
-  </script>
+  <!-- 1 · Hero -->
+  <section class="hero" id="inicio">
+    <div class="bg"><Image src={photo(HERO_PHOTO)} alt="Tatuaje realista de un chimpancé en blanco y negro, hecho en Tezy Tattoo" widths={[800, 1400, 2000]} sizes="100vw" loading="eager" /></div>
+    <div class="in">
+      <p class="eyebrow">Estudio de tatuaje · San Sebastián de los Reyes</p>
+      <h1 class="h1">Realismo para<br />toda la vida<span class="sign">{STUDIO.tagline}</span></h1>
+      <div class="acts">
+        <a class="btn ac" href="#presupuesto">Pide presupuesto <Icon name="arrow" /></a>
+        <a class="btn" href={waLink('Hola Tezy, vengo de la web y quiero información.')} target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div class="trust">
+        <span><span class="stars" aria-hidden="true">★★★★★</span> {RATING.score} · {RATING.count} reseñas en Google</span>
+        <span data-open-status><span class="dot"></span> Consultando horario…</span>
+        <span>{STUDIO.address}, Sanse</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Tira de trabajos -->
+  <section class="strip" aria-label="Trabajos recientes">
+    <div class="track">
+      {stripItems.map((f, i) => (
+        <a href={`/trabajos/#${f}`} tabindex={i >= STRIP.length ? -1 : undefined} aria-hidden={i >= STRIP.length ? 'true' : undefined}>
+          <Image src={photo(f)} alt={WORKS.find((w) => w.file === f).title} widths={[300, 500]} sizes="250px" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3 · Trabajos por temas -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Trabajos</p><h2 class="h2">Hechos aquí<span class="sign">cada pieza, única</span></h2></div>
+        <a class="link" href="/trabajos/">Ver todos los trabajos →</a>
+      </div>
+      <div class="themes">
+        {THEMES.map((t) => (
+          <a class="theme" href={`/trabajos/#${t.id}`}>
+            <Image src={photo(t.cover)} alt="" widths={[400, 700]} sizes="(max-width:760px) 50vw, 33vw" />
+            <span>{t.name}<small>{count(t.id)} trabajos</small></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Quién tatúa -->
+  <section class="sec" id="artistas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">El equipo</p><h2 class="h2">Quién tatúa<span class="sign">elige tu artista</span></h2></div></div>
+      <div class="artists">
+        {ARTISTS.map((a) => (
+          <article class="artist">
+            <div class="ph"><Icon name="person" /></div>
+            <div>
+              <h3>{a.name}</h3>
+              <div class="chips"><span class="chip">{a.specialty}</span></div>
+              <a class="btn sm" href="#presupuesto" data-artist={a.id}>Pide cita con {a.name}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Cómo funciona -->
+  <section class="sec" id="estudio" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Cómo trabajamos</p><h2 class="h2">Así de fácil<span class="sign">no hace falta tenerlo claro</span></h2></div></div>
+      <div class="steps">
+        <div class="step"><b>01</b><h3>Nos cuentas tu idea</h3><p>Por la web o por WhatsApp, con tus palabras y alguna foto de referencia si la tienes.</p></div>
+        <div class="step"><b>02</b><h3>Te damos presupuesto</h3><p>Un artista del estudio lo revisa y te responde con precio, sesiones y fechas libres.</p></div>
+        <div class="step"><b>03</b><h3>Diseñamos y tatuamos</h3><p>Ajustamos el diseño contigo y reservas tu cita. El día de la sesión solo tienes que venir.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Opiniones -->
+  <section class="sec" style="padding-top:0">
+    <div class="wrap revs">
+      <div class="score">
+        <p class="eyebrow">Opiniones</p>
+        <b>{RATING.score}</b><span class="stars" aria-label="5 estrellas">★★★★★</span>
+        <p>{RATING.count} reseñas en Google</p>
+        <a class="link" href={STUDIO.reviewsUrl} target="_blank" rel="noopener">Leer todas →</a>
+      </div>
+      <div class="rcards">
+        {REVIEWS.map((r) => (<figure class="rcard"><blockquote>“{r.text}”</blockquote><figcaption>{r.who}</figcaption></figure>))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Presupuesto -->
+  <section class="sec" id="presupuesto" style="background:#0e0e0e;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap quote">
+      <div>
+        <p class="eyebrow">Presupuesto sin compromiso</p>
+        <h2 class="h2">Cuéntanos<br />tu idea<span class="sign">en un minuto</span></h2>
+        <p class="lead">Contesta unas preguntas rápidas y te respondemos por WhatsApp con precio y fechas.</p>
+        <ul class="promise">
+          <li>¿Algo pequeño, como una palabra o una fecha? Tienes un camino exprés.</li>
+          <li>Puedes adjuntar fotos de referencia.</li>
+          <li>¿Prefieres hablar? <a class="link" style="font-size:13px" href={waLink('Hola Tezy, quiero un presupuesto.')} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></li>
+        </ul>
+      </div>
+      <Quote />
+    </div>
+  </section>
+
+  <!-- 8 · Visítanos -->
+  <section class="sec" id="visitanos">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Visítanos</p><h2 class="h2">El estudio<span class="sign">en Sanse</span></h2></div></div>
+      <div class="visit">
+        <ul class="info">
+          <li><span>Dirección</span><span><b>{STUDIO.address}</b><br />{STUDIO.postal} {STUDIO.city}<br /><a class="link" style="display:inline-block;margin-top:10px" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Cómo llegar →</a></span></li>
+          <li><span>Horario</span><span class="hours">{HOURS_TEXT.map(([d, h]) => <span><b>{d}</b> · {h}</span>)}<span data-open-status style="margin-top:6px;font-size:14px"></span></span></li>
+          <li><span>WhatsApp</span><a href={waLink('Hola Tezy, vengo de la web.')} target="_blank" rel="noopener">{STUDIO.whatsapp}</a></li>
+          <li><span>Teléfono</span><a href={STUDIO.phoneHref}>{STUDIO.phone}</a></li>
+          <li><span>Instagram</span><a href={STUDIO.instagramUrl} target="_blank" rel="noopener">{STUDIO.instagram}</a></li>
+          <li><span>Email</span><a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a></li>
+          <li><span>Piercing</span><span>También hacemos piercing. Pregúntanos.</span></li>
+        </ul>
+        <div class="map" id="map" data-embed={STUDIO.mapEmbed}>
+          <div>
+            <Icon name="pin" />
+            <p>El mapa de Google se carga solo si lo pides (usa cookies de Google).</p>
+            <button class="btn sm" type="button" data-load-map>Ver mapa</button>
+            <a class="btn sm" style="margin-left:8px" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Abrir en Google Maps</a>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:13px;margin-top:18px">Horario y WhatsApp pendientes de confirmar con el estudio.</p>
+    </div>
+  </section>
 </Base>

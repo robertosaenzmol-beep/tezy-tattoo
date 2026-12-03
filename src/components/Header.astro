@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-tezy.jpg';
+const { page } = Astro.props;
+---
+<header class="hdr" id="hdr">
+  <nav class="left" aria-label="Principal">
+    <a href="/trabajos/" aria-current={page === 'trabajos' ? 'page' : undefined}>Trabajos</a>
+    <a href="/#artistas">Artistas</a>
+    <a href="/#estudio">Estudio</a>
+  </nav>
+  <a class="logo" href="/" aria-label="Tezy Tattoo, inicio"><Image src={logo} alt="Tezy Tattoo" width={92} height={92} loading="eager" /></a>
+  <div class="right">
+    <nav aria-label="Contacto"><a href="/#visitanos">Contacto</a></nav>
+    <a class="btn ac sm" href="/#presupuesto">Pide presupuesto</a>
+  </div>
+</header>

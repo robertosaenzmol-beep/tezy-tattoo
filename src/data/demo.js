@@ -3,9 +3,9 @@
 // Las fechas de las citas son relativas al lunes de la semana actual.
 
 export const USERS = [
-  { id: 'ruben', name: 'Rubén', role: 'artist', email: 'ruben@tezytattoo.es' },
+  { id: 'ruben', name: 'Artista 1', role: 'artist', email: 'artista1@tezytattoo.es' },
   { id: 'a2', name: 'Artista 2', role: 'artist', email: 'artista2@tezytattoo.es' },
-  { id: 'admin', name: 'Admin', role: 'admin', email: 'admin@tezytattoo.es' },
+  { id: 'admin', name: 'Estudio', role: 'admin', email: 'estudio@tezytattoo.es' },
 ];
 
 // Etapas del proceso de venta

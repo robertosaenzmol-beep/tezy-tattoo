@@ -1,0 +1,17 @@
+---
+import '@fontsource/pirata-one/400.css';
+import '@fontsource/special-elite/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-tezy.jpg';
+import { ARTISTS, STUDIO } from '../data/site.js';
+---
+<div class="chat" id="chat" data-artists={JSON.stringify(ARTISTS.map((a) => [a.id, a.name]))} data-wa={STUDIO.whatsappNumber}>
+  <div class="chat-top">
+    <Image src={logo} alt="" width={72} height={72} />
+    <div><b>Tezy Tattoo</b><small><span class="dot"></span> Te responde un artista del estudio</small></div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="chat-prog"></i></div>
+  <div class="msgs" id="chat-msgs" aria-live="polite"></div>
+  <div class="composer" id="chat-comp"></div>
+</div>

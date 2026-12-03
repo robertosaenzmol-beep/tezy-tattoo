@@ -1,22 +1,21 @@
 ---
-import '@fontsource/archivo/400.css';
-import '@fontsource/archivo/500.css';
-import '@fontsource/archivo/600.css';
-import '@fontsource/archivo/700.css';
-import '@fontsource/archivo/800.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
 import '@fontsource/mr-dafoe/400.css';
-import '@fontsource/sedgwick-ave-display/400.css';
 import '../styles/global.css';
-import { STUDIO } from '../data/site.js';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { STUDIO, RATING } from '../data/site.js';
 
-const { title = `${STUDIO.name} · Estudio de tatuaje en ${STUDIO.city}`, description = `Estudio de tatuaje y piercing en ${STUDIO.address}, ${STUDIO.city}. Cuéntanos tu idea y te responde directamente el artista.` } = Astro.props;
-
+const { title = `${STUDIO.name} · Estudio de tatuaje realista en ${STUDIO.city}`, description = `Realismo black & grey en ${STUDIO.city}. ${STUDIO.tagline}. ${RATING.score} ★ en Google. Pide tu presupuesto en un minuto.`, page = 'home' } = Astro.props;
 const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'TattooParlor',
-  name: STUDIO.name,
-  telephone: STUDIO.phone,
+  '@context': 'https://schema.org', '@type': 'TattooParlor', name: STUDIO.name, telephone: STUDIO.phone, email: STUDIO.email,
   address: { '@type': 'PostalAddress', streetAddress: STUDIO.address, postalCode: STUDIO.postal, addressLocality: STUDIO.city, addressRegion: 'Madrid', addressCountry: 'ES' },
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: RATING.score.replace(',', '.'), reviewCount: RATING.count },
+  sameAs: [STUDIO.instagramUrl],
 };
 ---
 <!DOCTYPE html>
@@ -26,14 +25,15 @@ const jsonLd = {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content={description}>
-  <meta name="theme-color" content="#222222">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="/favicon.jpg">
-  <meta property="og:title" content={title}>
-  <meta property="og:description" content={description}>
-  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:type" content="website">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </head>
 <body>
-  <slot />
+  <Header page={page} />
+  <main><slot /></main>
+  <Footer />
+  <script>import '../scripts/site.js';</script>
 </body>
 </html>

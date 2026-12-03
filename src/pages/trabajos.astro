@@ -1,0 +1,43 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { THEMES, WORKS } from '../data/site.js';
+import { photo } from '../data/photos.js';
+const themeName = Object.fromEntries(THEMES.map((t) => [t.id, t.name]));
+// Versión grande para el visor
+const big = await Promise.all(WORKS.map(async (w) => (await getImage({ src: photo(w.file), width: 1400 })).src));
+---
+<Base title="Trabajos · Tezy Tattoo" page="trabajos">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Trabajos hechos en Tezy</p>
+      <h1 class="h1">Trabajos<span class="sign">realismo black &amp; grey… y más</span></h1>
+      <p class="lead">Pulsa cualquier trabajo para verlo en grande. Si te gusta, pide algo parecido con un toque.</p>
+    </div>
+  </section>
+  <div class="wrap"><div class="filters" id="filters">
+    <button type="button" class="on" data-t="todos">Todos</button>
+    {THEMES.map((t) => <button type="button" data-t={t.id}>{t.name}</button>)}
+  </div></div>
+  <div class="grid" id="grid">
+    {WORKS.map((w, i) => (
+      <button type="button" id={w.file} data-i={i} data-themes={w.themes.join(' ')} data-big={big[i]} data-title={w.title} data-zone={w.zone} data-theme-names={w.themes.map((t) => themeName[t]).join(' · ')}>
+        <Image src={photo(w.file)} alt={`${w.title}, ${w.zone.toLowerCase()}`} widths={[400, 700]} sizes="(max-width:700px) 50vw, 33vw" />
+        <span>{w.title}</span>
+      </button>
+    ))}
+  </div>
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Trabajo ampliado">
+    <div class="pic"><img id="lb-img" alt="" /></div>
+    <aside>
+      <p class="eyebrow" style="margin:0" id="lb-n"></p>
+      <h2 class="h2" style="font-size:40px" id="lb-t"></h2>
+      <dl><dt>Zona</dt><dd id="lb-z"></dd><dt>Tema</dt><dd id="lb-th"></dd><dt>Tamaño</dt><dd>Lo vemos en tu presupuesto</dd></dl>
+      <a class="btn ac" id="lb-want" href="/#presupuesto">Quiero algo así →</a>
+      <p style="font-size:13px;margin:0">Se adjunta como referencia en tu solicitud.</p>
+    </aside>
+    <button class="x" type="button" data-lb="close" aria-label="Cerrar">✕</button>
+    <button class="nav p" type="button" data-lb="-1" aria-label="Anterior">←</button>
+    <button class="nav n" type="button" data-lb="1" aria-label="Siguiente">→</button>
+  </div>
+</Base>

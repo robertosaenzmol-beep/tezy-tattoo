@@ -2,66 +2,81 @@
 
 export const STUDIO = {
   name: 'Tezy Tattoo',
-  tagline: 'Estudio de tatuaje y piercing',
-  phone: '+34 911 92 98 76',          // ficha pública (Fresha)
+  tagline: 'Diseños creados para cada persona',     // de su bio de Instagram
+  phone: '+34 911 92 98 76',                         // ficha pública (Fresha)
   phoneHref: 'tel:+34911929876',
-  mobile: '+34 626 16 68 49',         // página de Facebook del estudio (¿WhatsApp? confirmar)
-  whatsappUrl: 'https://wa.me/34626166849',
-  email: 'Tezytattoo@gmail.com',      // página de Facebook del estudio
-  instagram: '@tezytattoo',           // POR CONFIRMAR
-  instagramUrl: 'https://www.instagram.com/',
+  whatsapp: '+34 626 16 68 49',                      // página de Facebook del estudio: CONFIRMAR
+  whatsappNumber: '34626166849',
+  email: 'Tezytattoo@gmail.com',
+  instagram: '@tezytattoo',
+  instagramUrl: 'https://www.instagram.com/tezytattoo/',
   address: 'Av. de Guadarrama, 4',
   postal: '28701',
   city: 'San Sebastián de los Reyes',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Tezy+Tattoo+Av.+de+Guadarrama+4+San+Sebasti%C3%A1n+de+los+Reyes',
-  hours: 'L–V 11:00–15:00 y 16:30–20:00 · Sáb 11:00–14:00', // de un directorio de 2024: CONFIRMAR
   mapEmbed: 'https://maps.google.com/maps?q=Tezy%20Tattoo%2C%20Av.%20de%20Guadarrama%204%2C%2028701%20San%20Sebasti%C3%A1n%20de%20los%20Reyes&z=16&output=embed',
   reviewsUrl: 'https://www.google.com/maps/search/?api=1&query=Tezy+Tattoo+Av.+de+Guadarrama+4+San+Sebasti%C3%A1n+de+los+Reyes',
 };
 
-// Valoraciones públicas (nov 2026). Ideal: conectarlo a Google Places para que se actualice solo.
-export const RATING = { google: { score: '4,9', count: 181 }, fresha: { score: '5,0', count: 107 } };
-
-// Reseñas reales de clientes (extractos tal cual, publicadas en internet).
-export const REVIEWS = [
-  { text: 'Todo de 10, empezando por la atención y la amabilidad, tatúan súper bien, con gran atención al detalle y a la perfección.', who: 'Primer tatuaje en Tezy' },
-  { text: 'Me tatué con Miguel, súper bien desde el primer momento, un tatuaje súper fácil de curar, y ahora está perfecto, no ha perdido color.', who: 'Cliente de Miguel' },
-  { text: 'Cogí cita con Rubén, hemos visto juntos mi proyecto y me dio muchos consejos. Me sentí en confianza desde el primer minuto.', who: 'Primer tatuaje, con Rubén' },
-  { text: 'Un trabajo increíble. El resultado habla por sí solo. Profesionalidad total y trato lo mismo.', who: 'Cliente de Tezy' },
-  { text: 'Súper satisfecha de haber elegido este estudio. Toda la experiencia ha sido genial, muy buen trato y el tatuaje ha quedado perfecto.', who: 'Clienta de Tezy' },
-  { text: 'Mi primer tatu y he tenido la suerte de encontrar a Rubén.', who: 'Primer tatuaje, con Rubén' },
-];
-
-export const ARTISTS = [
-  { id: 'ruben', name: 'Rubén', styles: 'Estilos por confirmar', bio: 'Bio corta por rellenar tras el café.' },
-  { id: 'a2', name: 'Artista 2', styles: 'Estilos por confirmar', bio: 'Bio corta por rellenar tras el café.' },
-];
-
-export const STYLES = ['Blackwork', 'Realismo', 'Fine line', 'Color', 'Lettering'];
-
-// Trabajos del portfolio. Cuando lleguen las fotos reales:
-// guarda la imagen en src/assets/trabajos/ y añade `img: 'nombre.jpg'`.
-export const WORKS = [
-  { artist: 'ruben', style: 'Blackwork', ratio: '4/5' },
-  { artist: 'a2', style: 'Fine line', ratio: '1/1' },
-  { artist: 'ruben', style: 'Realismo', ratio: '3/4' },
-  { artist: 'a2', style: 'Color', ratio: '4/5' },
-  { artist: 'ruben', style: 'Blackwork', ratio: '1/1' },
-  { artist: 'a2', style: 'Lettering', ratio: '3/4' },
-  { artist: 'ruben', style: 'Realismo', ratio: '4/5' },
-  { artist: 'a2', style: 'Fine line', ratio: '3/4' },
-  { artist: 'ruben', style: 'Blackwork', ratio: '3/4' },
-  { artist: 'a2', style: 'Color', ratio: '1/1' },
-  { artist: 'ruben', style: 'Lettering', ratio: '4/5' },
-  { artist: 'a2', style: 'Fine line', ratio: '4/5' },
-];
-
-export const FORM_GROUPS = {
-  estilo: [...STYLES, 'No lo sé'],
-  tam: ['Pequeño (menos de 10 cm)', 'Mediano (10–20 cm)', 'Grande (más de 20 cm)', 'Sesión completa'],
-  primero: ['Sí', 'No'],
-  artista: [...ARTISTS.map((a) => [a.id, a.name]), ['igual', 'Me da igual']],
-  origen: ['Instagram', 'Google', 'WhatsApp', 'Me lo recomendaron', 'Pasaba por aquí', 'Otro'],
+// Horario (de un directorio de 2024: CONFIRMAR). Día: 0 = domingo … 6 = sábado. Tramos en horas decimales.
+export const HOURS = {
+  1: [[11, 15], [16.5, 20]], 2: [[11, 15], [16.5, 20]], 3: [[11, 15], [16.5, 20]], 4: [[11, 15], [16.5, 20]], 5: [[11, 15], [16.5, 20]],
+  6: [[11, 14]], 0: [],
 };
+export const HOURS_TEXT = [['Lunes a viernes', '11:00–15:00 · 16:30–20:00'], ['Sábado', '11:00–14:00'], ['Domingo', 'Cerrado']];
 
-export const artistName = (id) => (ARTISTS.find((a) => a.id === id) || {}).name || 'Me da igual';
+export const RATING = { score: '4,9', count: 181 };
+
+// Reseñas reales de clientes (extractos publicados en internet).
+export const REVIEWS = [
+  { text: 'Todo de 10, empezando por la atención y la amabilidad. Tatúan súper bien, con gran atención al detalle y a la perfección.', who: 'Primer tatuaje en Tezy' },
+  { text: 'Hemos visto juntos mi proyecto y me dio muchos consejos. Me sentí en confianza desde el primer minuto.', who: 'Primer tatuaje' },
+  { text: 'Un trabajo increíble. El resultado habla por sí solo. Profesionalidad total y trato lo mismo.', who: 'Cliente de Tezy' },
+];
+
+// Artistas: huecos hasta confirmar el equipo con el estudio.
+export const ARTISTS = [
+  { id: 'a1', name: 'Artista 1', specialty: 'Especialidad por confirmar' },
+  { id: 'a2', name: 'Artista 2', specialty: 'Especialidad por confirmar' },
+  { id: 'a3', name: 'Artista 3', specialty: 'Especialidad por confirmar' },
+];
+
+export const THEMES = [
+  { id: 'retratos', name: 'Retratos', cover: '02' },
+  { id: 'animales', name: 'Animales', cover: '03' },
+  { id: 'religioso', name: 'Religioso y chicano', cover: '06' },
+  { id: 'cine', name: 'Cine y series', cover: '18' },
+  { id: 'anime', name: 'Anime', cover: '12' },
+  { id: 'color', name: 'Color', cover: '08' },
+];
+
+// Trabajos (capturas de su Instagram para la propuesta; en la web final, originales del estudio).
+// file = prefijo del archivo en src/assets/fotos/tatuajes/
+export const WORKS = [
+  { file: '01', title: 'Dalí y calavera', zone: 'Antebrazo', themes: ['retratos'] },
+  { file: '02', title: 'Rostro de mujer', zone: 'Antebrazo', themes: ['retratos'] },
+  { file: '03', title: 'Chimpancé', zone: 'Antebrazo', themes: ['animales'] },
+  { file: '04', title: 'Memento mori', zone: 'Brazo', themes: ['retratos'] },
+  { file: '05', title: 'Michael Scofield', zone: 'Hombro', themes: ['cine', 'retratos'] },
+  { file: '06', title: 'Virgen con rosario', zone: 'Brazo', themes: ['religioso'] },
+  { file: '07', title: 'Chicana', zone: 'Brazo', themes: ['religioso'] },
+  { file: '08', title: 'Hannya y peonías', zone: 'Brazo completo', themes: ['color'] },
+  { file: '09', title: 'Dragon Ball', zone: 'Brazo completo', themes: ['anime', 'color'] },
+  { file: '10', title: 'Amortiguador Öhlins', zone: 'Gemelo', themes: ['color'] },
+  { file: '11', title: 'Pulpo y faro', zone: 'Antebrazo', themes: ['animales', 'color'] },
+  { file: '12', title: 'Anime black & grey', zone: 'Brazo completo', themes: ['anime'] },
+  { file: '13', title: 'Rosario y vela', zone: 'Antebrazo', themes: ['religioso'] },
+  { file: '14', title: 'Poseidón', zone: 'Brazo completo', themes: ['retratos'] },
+  { file: '15', title: 'Rosa de billetes', zone: 'Mano', themes: ['retratos'] },
+  { file: '16', title: 'Nosferatu', zone: 'Brazo', themes: ['cine', 'retratos'] },
+  { file: '17', title: 'Tigre y águila', zone: 'Brazo', themes: ['animales'] },
+  { file: '18', title: 'Peaky Blinders', zone: 'Espalda completa', themes: ['cine'] },
+  { file: '19', title: 'Kylo Ren', zone: 'Brazo', themes: ['cine', 'color'] },
+  { file: '20', title: 'Nezuko', zone: 'Pierna', themes: ['anime', 'color'] },
+  { file: '21', title: 'Lobo y flores', zone: 'Antebrazo', themes: ['animales'] },
+  { file: '22', title: 'Itachi', zone: 'Antebrazo', themes: ['anime', 'color'] },
+];
+export const STRIP = ['03', '01', '06', '17', '02', '16', '21', '05', '13', '19', '15', '07'];
+export const HERO_PHOTO = '03';
+
+export const waLink = (text) => `https://wa.me/${STUDIO.whatsappNumber}?text=${encodeURIComponent(text)}`;

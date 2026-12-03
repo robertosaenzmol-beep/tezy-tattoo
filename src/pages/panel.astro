@@ -28,7 +28,7 @@ import { USERS } from '../data/demo.js';
     <form class="lcard" id="lform">
       <Image src={logo} alt="Tezy Tattoo" width={128} height={128} class="llogo" loading="eager" />
       <h1>Panel de artistas</h1>
-      <p class="muted">Solo para el equipo de Tezy Tattoo.</p>
+      <p class="muted">Solo para el equipo de Tezy Tattoo</p>
       <label class="fl" for="lemail">Correo</label>
       <select id="lemail" class="inp">
         {USERS.map((u) => <option value={u.id}>{u.email}</option>)}
