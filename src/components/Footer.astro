@@ -8,14 +8,13 @@ import { STUDIO, waLink } from '../data/site.js';
   <div class="wrap">
     <div class="brand"><Image src={logo} alt="" width={80} height={80} /><span><strong>Tezy Tattoo</strong><br />Tatuaje y piercing · {STUDIO.city}</span></div>
     <nav aria-label="Pie">
-      <a href="/trabajos/">Trabajos</a><a href="/#merch">Merch</a><a href={STUDIO.instagramUrl} target="_blank" rel="noopener">Instagram</a><a href="/panel/">Acceso estudio</a><span>Web: Catafa</span>
+      <a href="/trabajos/">Trabajos</a><a href={STUDIO.instagramUrl} target="_blank" rel="noopener">Instagram</a><a href="/panel/">Acceso estudio</a><span>Web: Catafa</span>
     </nav>
   </div>
 </footer>
 <a class="wa-float" href={waLink('Hola Tezy, vengo de la web y tengo una pregunta.')} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><Icon name="chat" /></a>
 <nav class="mbar" aria-label="Accesos rápidos">
   <a href="/trabajos/"><Icon name="grid" />Trabajos</a>
-  <a href="/#merch"><Icon name="bag" />Merch</a>
   <a href="/#presupuesto"><Icon name="pen" />Presupuesto</a>
   <a href={waLink('Hola Tezy, vengo de la web y tengo una pregunta.')} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp</a>
 </nav>

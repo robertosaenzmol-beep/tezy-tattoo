@@ -96,3 +96,25 @@ if (map && btn) btn.addEventListener('click', () => {
   panel.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) set(false); });
 })();
+
+/* Chat de presupuesto: se abre a pantalla completa en cuanto el visitante interactúa */
+(function chatFull() {
+  const chat = document.getElementById('chat'); if (!chat) return;
+  const ph = document.createElement('div'); // reserva el hueco para que la página no salte
+  const open = () => {
+    if (chat.classList.contains('full')) return;
+    ph.style.height = `${chat.offsetHeight}px`; chat.before(ph);
+    chat.classList.add('full'); document.body.classList.add('chat-open');
+    chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-modal', 'true'); chat.setAttribute('aria-label', 'Presupuesto');
+  };
+  const close = () => {
+    if (!chat.classList.contains('full')) return;
+    chat.classList.remove('full'); document.body.classList.remove('chat-open'); ph.remove();
+    chat.removeAttribute('role'); chat.removeAttribute('aria-modal');
+    chat.scrollIntoView({ block: 'center' });
+  };
+  chat.addEventListener('click', (e) => { if (!e.target.closest('.chat-min')) open(); }); // después de que el chat procese el clic
+  chat.addEventListener('focusin', (e) => { if (!e.target.closest('.chat-min') && e.target.matches('textarea,input')) open(); });
+  chat.querySelector('.chat-min').addEventListener('click', close);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();

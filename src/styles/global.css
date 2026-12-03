@@ -262,7 +262,7 @@ strong{color:var(--ink);font-weight:600}
 .mbar{display:none}
 @media(max-width:860px){
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-  .mbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(66px + env(safe-area-inset-bottom));padding:8px 10px env(safe-area-inset-bottom);gap:8px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .mbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(66px + env(safe-area-inset-bottom));padding:8px 10px env(safe-area-inset-bottom);gap:8px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
   .mbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:var(--r);text-decoration:none;font:700 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
   .mbar a svg{width:20px;height:20px}
   .mbar a:active{background:var(--s1);color:var(--ink)}
@@ -339,3 +339,33 @@ strong{color:var(--ink);font-weight:600}
 /* Presupuesto: más discreto */
 .h3{font:700 clamp(28px,3vw,40px)/1 var(--disp);text-transform:uppercase;color:var(--ink);letter-spacing:-.015em;margin:0}
 .quiet .chat{min-height:440px;max-height:600px}
+.soon{font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ac);border:1px dashed color-mix(in srgb,var(--ac) 60%,transparent);padding:9px 12px;border-radius:var(--r)}
+
+/* Chat de presupuesto: al usarlo se abre a pantalla completa */
+.chat-min{display:none;margin-left:auto;width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;place-items:center}
+.chat-min svg{width:20px;height:20px}
+.chat.full{position:fixed;inset:0;z-index:90;max-height:none;min-height:0;height:100dvh;border-radius:0;border:0;animation:chatIn .35s cubic-bezier(.2,.7,.2,1)}
+.chat.full .chat-min{display:grid}
+.chat.full .chat-top,.chat.full .msgs,.chat.full .composer{padding-left:max(18px,calc((100vw - 760px)/2));padding-right:max(18px,calc((100vw - 760px)/2))}
+.chat.full .chat-top{padding-top:calc(14px + env(safe-area-inset-top))}
+.chat.full .composer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.chat.full .msg{font-size:17px}
+body.chat-open{overflow:hidden}
+body.chat-open .mbar,body.chat-open .wa-float{display:none}
+@keyframes chatIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+/* Móvil: la foto ocupa todo el hero y el texto va encima, a la altura de la boca */
+@media(max-width:860px){
+  .hero{position:relative;display:grid;align-content:end;min-height:calc(100svh - var(--head) - 66px - env(safe-area-inset-bottom));overflow:hidden;isolation:isolate;border-bottom:0}
+  .hero .ph{position:absolute;inset:0;order:0;aspect-ratio:auto;z-index:-1}
+  .hero .ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(17,16,15,.92) 0%,rgba(17,16,15,.7) 22%,rgba(17,16,15,.2) 40%,rgba(17,16,15,0) 52%)}
+  .hero .ph figcaption{top:14px;bottom:auto;left:14px}
+  .hero .txt{padding:0 var(--pad) 20px;position:relative}
+  .hero .eyebrow,.hero .soft-q{display:none}
+  .hero .h1{font-size:clamp(34px,9.6vw,46px);text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .hero .sign{margin-top:8px;font-size:17px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .hero .acts{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hero .acts .btn{min-height:48px;padding:12px 10px;font-size:12px;gap:8px}
+  .trust{margin-top:14px;padding-top:0;border-top:0;gap:4px 16px;font-size:12px}
+  .trust span:nth-child(3){display:none}
+}

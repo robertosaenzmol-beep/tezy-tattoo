@@ -1,0 +1,34 @@
+---
+// Merch: página aparte, solo accesible desde el menú. De momento es una idea: sin compra ni enlaces.
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import MerchArt from '../components/MerchArt.astro';
+import { MERCH } from '../data/site.js';
+import heroImg from '../assets/fotos/hero-chimpance.jpg';
+const printImg = (await getImage({ src: heroImg, width: 300, format: 'webp' })).src;
+---
+<Base title="Merch · Tezy Tattoo" page="merch">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow"><span class="bullet" aria-hidden="true">T</span>Merch</p>
+      <h1 class="h1">Llévate Tezy</h1><span class="sign">ropa, láminas y tarjetas regalo · muy pronto</span>
+      <p class="lead">Estamos preparando la primera colección del estudio. Pásate por Sanse o síguenos en Instagram para enterarte cuando salga.</p>
+    </div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="merch">
+        {MERCH.map((m) => (
+          <article class="mcard rv">
+            <div class="mimg"><MerchArt kind={m.kind} img={printImg} />{m.tag && <span class="stk">{m.tag}</span>}</div>
+            <div class="mbody">
+              <h3>{m.name}</h3>
+              <p>{m.desc}</p>
+              <div class="mfoot"><span class="price">{m.price}</span><span class="soon">Próximamente</span></div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

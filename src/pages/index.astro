@@ -3,13 +3,10 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Quote from '../components/Quote.astro';
-import MerchArt from '../components/MerchArt.astro';
-import { getImage } from 'astro:assets';
-import { STUDIO, RATING, REVIEWS, ARTISTS, MERCH, THEMES, WORKS, STRIP, HERO_PHOTO, HOURS_TEXT, waLink } from '../data/site.js';
+import { STUDIO, RATING, REVIEWS, ARTISTS, THEMES, WORKS, STRIP, HERO_PHOTO, HOURS_TEXT, waLink } from '../data/site.js';
 import { photo } from '../data/photos.js';
 import heroImg from '../assets/fotos/hero-chimpance.jpg';
 const stripItems = [...STRIP, ...STRIP]; // duplicada para el bucle infinito
-const printImg = (await getImage({ src: heroImg, width: 300, format: 'webp' })).src;
 const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
 ---
 <Base>
@@ -21,7 +18,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
       <span class="sign rise">{STUDIO.tagline}</span>
       <div class="acts rise">
         <a class="btn ac" href="/trabajos/">Ver trabajos <Icon name="arrow" /></a>
-        <a class="btn" href="#merch">Merch</a>
+        <a class="btn" href={waLink('Hola Tezy, vengo de la web y quiero información.')} target="_blank" rel="noopener">WhatsApp</a>
       </div>
       <p class="soft-q rise">¿Ya tienes una idea? <a href="#presupuesto">Pide presupuesto →</a></p>
       <div class="trust">
@@ -54,7 +51,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
       <li><i></i><a href="#trabajos">Trabajos</a></li>
       <li><i></i><a href="#artistas">Artistas</a></li>
       <li><i></i><a href="#estudio">Estudio</a></li>
-      <li><i></i><a href="#merch">Merch</a></li>
+      <li><i></i><a href="#opiniones">Opiniones</a></li>
       <li><i></i><a href="#visitanos">Visítanos</a></li>
     </ol>
   </nav>
@@ -111,7 +108,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   </section>
 
   <!-- 6 · Opiniones -->
-  <section class="sec" style="padding-top:0">
+  <section class="sec" id="opiniones" style="padding-top:0">
     <div class="wrap revs rv">
       <div class="score">
         <p class="eyebrow"><span class="bullet">4</span>Opiniones</p>
@@ -125,34 +122,11 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
     </div>
   </section>
 
-  <!-- 7 · Merch -->
-  <section class="sec" id="merch" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <div><p class="eyebrow"><span class="bullet">5</span>Merch</p><h2 class="h2">Llévate Tezy</h2><span class="sign">ropa, láminas y tarjetas regalo</span></div>
-        <a class="link" href={waLink('Hola Tezy, quiero información sobre el merch.')} target="_blank" rel="noopener">Pregunta por tallas →</a>
-      </div>
-      <div class="merch">
-        {MERCH.map((m) => (
-          <article class="mcard rv">
-            <div class="mimg"><MerchArt kind={m.kind} img={printImg} />{m.tag && <span class="stk">{m.tag}</span>}</div>
-            <div class="mbody">
-              <h3>{m.name}</h3>
-              <p>{m.desc}</p>
-              <div class="mfoot"><span class="price">{m.price}</span><a class="btn sm" href={waLink(`Hola Tezy, me interesa: ${m.name}.`)} target="_blank" rel="noopener">Lo quiero</a></div>
-            </div>
-          </article>
-        ))}
-      </div>
-      <p class="mnote">Se pide por WhatsApp y se recoge en el estudio. Envíos a domicilio: por confirmar.</p>
-    </div>
-  </section>
-
-  <!-- 8 · Presupuesto -->
+  <!-- 7 · Presupuesto -->
   <section class="sec quiet" id="presupuesto" style="padding-top:0">
     <div class="wrap quote">
       <div>
-        <p class="eyebrow"><span class="bullet">6</span>Presupuesto sin compromiso</p>
+        <p class="eyebrow"><span class="bullet">5</span>Presupuesto sin compromiso</p>
         <h2 class="h3">¿Tienes una idea?</h2>
         <p class="lead">Contesta unas preguntas rápidas y te respondemos por WhatsApp con precio y fechas.</p>
         <ul class="promise">
@@ -165,10 +139,10 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
     </div>
   </section>
 
-  <!-- 9 · Visítanos -->
+  <!-- 8 · Visítanos -->
   <section class="sec" id="visitanos">
     <div class="wrap">
-      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">7</span>Visítanos</p><h2 class="h2">El estudio</h2><span class="sign">en Sanse</span></div></div>
+      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">6</span>Visítanos</p><h2 class="h2">El estudio</h2><span class="sign">en Sanse</span></div></div>
       <div class="visit">
         <ul class="info">
           <li><span>Dirección</span><span><b>{STUDIO.address}</b><br />{STUDIO.postal} {STUDIO.city}<br /><a class="link" style="display:inline-block;margin-top:10px" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Cómo llegar →</a></span></li>

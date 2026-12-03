@@ -84,7 +84,7 @@ export const waLink = (text) => `https://wa.me/${STUDIO.whatsappNumber}?text=${e
 // Merch: PROPUESTA. Productos, diseños y precios por confirmar con el estudio.
 // Se pide por WhatsApp (o se recoge en el estudio); sin pasarela de pago por ahora.
 export const MERCH = [
-  { id: 'camiseta', kind: 'tee', name: 'Camiseta «Mirada»', desc: 'Algodón grueso negro con el chimpancé estampado.', price: 'Precio por confirmar', tag: 'Más pedido' },
+  { id: 'camiseta', kind: 'tee', name: 'Camiseta «Mirada»', desc: 'Algodón grueso negro con el chimpancé estampado.', price: 'Precio por confirmar' },
   { id: 'sudadera', kind: 'hoodie', name: 'Sudadera Tezy', desc: 'Con capucha, logo bordado en el pecho.', price: 'Precio por confirmar' },
   { id: 'gorra', kind: 'cap', name: 'Gorra bordada', desc: 'Visera curva, «T» naranja bordada.', price: 'Precio por confirmar' },
   { id: 'lamina', kind: 'print', name: 'Lámina A3', desc: 'Diseños originales del estudio, papel de 300 g.', price: 'Precio por confirmar' },
