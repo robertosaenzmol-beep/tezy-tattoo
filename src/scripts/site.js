@@ -49,7 +49,7 @@ if (map && btn) btn.addEventListener('click', () => {
     const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
     const dw = img.naturalWidth * s, dh = img.naturalHeight * s, ox = (fw - dw) * px, oy = (fh - dh) * py;
     E.forEach(([x, y], i) => { fig.style.setProperty(`--e${i + 1}x`, `${ox + x * dw}px`); fig.style.setProperty(`--e${i + 1}y`, `${oy + y * dh}px`); });
-    fig.style.setProperty('--er', `${0.045 * dw}px`);
+    fig.style.setProperty('--er', `${0.05 * dw}px`);
     fig.classList.add('eyes-on');
   };
   if (img.complete) place(); else img.addEventListener('load', place);
