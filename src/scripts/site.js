@@ -46,7 +46,8 @@ if (map && btn) btn.addEventListener('click', () => {
   const place = () => {
     if (!img.naturalWidth) return;
     const fw = fig.clientWidth, fh = fig.clientHeight, s = Math.max(fw / img.naturalWidth, fh / img.naturalHeight);
-    const dw = img.naturalWidth * s, dh = img.naturalHeight * s, ox = (fw - dw) * 0.5, oy = (fh - dh) * 0.3;
+    const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s, ox = (fw - dw) * px, oy = (fh - dh) * py;
     E.forEach(([x, y], i) => { fig.style.setProperty(`--e${i + 1}x`, `${ox + x * dw}px`); fig.style.setProperty(`--e${i + 1}y`, `${oy + y * dh}px`); });
     fig.style.setProperty('--er', `${0.045 * dw}px`);
     fig.classList.add('eyes-on');

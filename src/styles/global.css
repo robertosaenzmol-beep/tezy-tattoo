@@ -80,7 +80,7 @@ strong{color:var(--ink);font-weight:600}
 
 /* Hero partido: texto sobre fondo liso + foto limpia */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:min(820px,calc(100svh - var(--head)))}
-.hero .txt{display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,6vw,88px) var(--pad)}
+.hero .txt{display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,6vw,88px) var(--pad);grid-column:1;grid-row:1;position:relative;z-index:2}
 .hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
 .trust{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}
 .trust span{display:inline-flex;align-items:center;gap:8px}
@@ -88,7 +88,7 @@ strong{color:var(--ink);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;background:#3fae5a;display:inline-block}
 .dot.off{background:#6b6b6b}
 .hero .ph{margin:0;position:relative;overflow:hidden;background:var(--bg)}
-.hero .ph::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 10%,transparent 32%),linear-gradient(270deg,var(--bg) 0%,transparent 10%),linear-gradient(0deg,var(--bg) 0%,transparent 14%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 60%,transparent) 0%,transparent 10%)}
+.hero .ph::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 9%,color-mix(in srgb,var(--bg) 35%,transparent) 19%,transparent 30%),linear-gradient(270deg,var(--bg) 0%,transparent 10%),linear-gradient(0deg,var(--bg) 0%,transparent 14%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 60%,transparent) 0%,transparent 10%)}
 .hero .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .hero .ph .base{filter:grayscale(1) contrast(1.05);animation:settle 1.6s cubic-bezier(.2,.7,.2,1) both}
 .hero .ph figcaption{position:absolute;left:16px;bottom:16px;z-index:3}
@@ -100,6 +100,8 @@ strong{color:var(--ink);font-weight:600}
   mask-image:radial-gradient(circle var(--er,0px) at var(--e1x,0) var(--e1y,0),#000 55%,transparent 100%),radial-gradient(circle var(--er,0px) at var(--e2x,0) var(--e2y,0),#000 55%,transparent 100%)}
 .hero .ph.eyes-on .eyes{opacity:1;animation:catch 7s 2s ease-in-out infinite}
 @keyframes catch{0%,82%,100%{filter:saturate(1.25) contrast(1.06) brightness(1)}88%{filter:saturate(1.5) contrast(1.15) brightness(1.75)}92%{filter:saturate(1.35) contrast(1.1) brightness(1.2)}}
+/* La foto se mete por detrás del texto (escritorio) */
+@media(min-width:861px){.hero .ph{grid-column:1/-1;grid-row:1;margin-left:30%}.hero .ph figcaption{left:auto;right:24px;top:24px;bottom:auto}}
 @keyframes settle{from{transform:scale(1.06);opacity:.2}to{transform:none;opacity:1}}
 .hero .rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
 .hero .rise:nth-child(2){animation-delay:.08s}.hero .rise:nth-child(3){animation-delay:.16s}.hero .rise:nth-child(4){animation-delay:.24s}
