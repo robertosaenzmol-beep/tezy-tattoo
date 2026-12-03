@@ -2,12 +2,12 @@
 
 export const STUDIO = {
   name: 'Tezy Tattoo',
-  tagline: 'Diseños creados para cada persona',     // de su bio de Instagram
+  tagline: 'Tu idea, dibujada desde cero',
   phone: '+34 911 92 98 76',                         // ficha pública (Fresha)
   phoneHref: 'tel:+34911929876',
   whatsapp: '+34 626 16 68 49',                      // página de Facebook del estudio: CONFIRMAR
   whatsappNumber: '34626166849',
-  email: 'Tezytattoo@gmail.com',
+  email: 'tezytattoo@gmail.com',
   instagram: '@tezytattoo',
   instagramUrl: 'https://www.instagram.com/tezytattoo/',
   address: 'Av. de Guadarrama, 4',
@@ -29,9 +29,9 @@ export const RATING = { score: '4,9', count: 181 };
 
 // Reseñas reales de clientes (extractos publicados en internet).
 export const REVIEWS = [
-  { text: 'Todo de 10, empezando por la atención y la amabilidad. Tatúan súper bien, con gran atención al detalle y a la perfección.', who: 'Primer tatuaje en Tezy' },
-  { text: 'Hemos visto juntos mi proyecto y me dio muchos consejos. Me sentí en confianza desde el primer minuto.', who: 'Primer tatuaje' },
-  { text: 'Un trabajo increíble. El resultado habla por sí solo. Profesionalidad total y trato lo mismo.', who: 'Cliente de Tezy' },
+  { text: 'Todo de 10, empezando por la atención y la amabilidad. Tatúan súper bien, con gran atención al detalle y a la perfección.', who: 'Reseña de Google' },
+  { text: 'Hemos visto juntos mi proyecto y me dio muchos consejos. Me sentí en confianza desde el primer minuto.', who: 'Reseña de Google' },
+  { text: 'Un trabajo increíble. El resultado habla por sí solo. Profesionalidad total y trato lo mismo.', who: 'Reseña de Google' },
 ];
 
 // Artistas: huecos hasta confirmar el equipo con el estudio.
@@ -89,5 +89,5 @@ export const MERCH = [
   { id: 'gorra', kind: 'cap', name: 'Gorra bordada', desc: 'Visera curva, «T» naranja bordada.', price: 'Precio por confirmar' },
   { id: 'lamina', kind: 'print', name: 'Lámina A3', desc: 'Diseños originales del estudio, papel de 300 g.', price: 'Precio por confirmar' },
   { id: 'pegatinas', kind: 'sticker', name: 'Pack de pegatinas', desc: 'Seis pegatinas de vinilo con flashes del estudio.', price: 'Precio por confirmar' },
-  { id: 'regalo', kind: 'gift', name: 'Tarjeta regalo', desc: 'Regala un tatuaje: tú eliges el importe.', price: 'Desde el importe que elijas', tag: 'Ideal para regalar' },
+  { id: 'regalo', kind: 'gift', name: 'Tarjeta regalo', desc: 'Regala un tatuaje: tú eliges el importe.', price: 'Importe a tu elección', tag: 'Ideal para regalar' },
 ];

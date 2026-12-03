@@ -50,9 +50,9 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
     <ol id="metro">
       <li><i></i><a href="#trabajos">Trabajos</a></li>
       <li><i></i><a href="#artistas">Artistas</a></li>
-      <li><i></i><a href="#estudio">Estudio</a></li>
+      <li><i></i><a href="#estudio">Cómo funciona</a></li>
       <li><i></i><a href="#opiniones">Opiniones</a></li>
-      <li><i></i><a href="#visitanos">Visítanos</a></li>
+      <li><i></i><a href="#visitanos">Contacto</a></li>
     </ol>
   </nav>
 
@@ -60,7 +60,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   <section class="sec" id="trabajos" style="padding-top:clamp(40px,6vw,80px)">
     <div class="wrap">
       <div class="sec-head rv">
-        <div><p class="eyebrow"><span class="bullet">1</span>Trabajos</p><h2 class="h2">Hechos aquí</h2><span class="sign">cada pieza, única</span></div>
+        <div><p class="eyebrow"><span class="bullet">1</span>Trabajos</p><h2 class="h2">Hechos aquí</h2><span class="sign">ninguna se repite</span></div>
         <a class="link" href="/trabajos/">Ver todos los trabajos →</a>
       </div>
       <div class="themes">
@@ -86,8 +86,8 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
             <div class="ph"><Icon name="person" /></div>
             <div>
               <h3>{a.name}</h3>
-              <div class="chips"><span class="chip">{a.specialty}</span></div>
-              <a class="btn sm" href="#presupuesto" data-artist={a.id}>Pide cita con {a.name}</a>
+              {!/por confirmar/i.test(a.specialty) && <div class="chips"><span class="chip">{a.specialty}</span></div>}
+              <a class="btn sm" href="#presupuesto" data-artist={a.id}>Tatúate con {a.name}</a>
             </div>
           </article>
         ))}
@@ -117,7 +117,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
         <a class="link" href={STUDIO.reviewsUrl} target="_blank" rel="noopener">Leer todas →</a>
       </div>
       <div class="rcards">
-        {REVIEWS.map((r) => (<figure class="rcard"><blockquote>“{r.text}”</blockquote><figcaption>{r.who}</figcaption></figure>))}
+        {REVIEWS.map((r) => (<figure class="rcard"><blockquote>«{r.text}»</blockquote><figcaption>{r.who}</figcaption></figure>))}
       </div>
     </div>
   </section>
@@ -130,7 +130,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
         <h2 class="h3">¿Tienes una idea?</h2>
         <p class="lead">Contesta unas preguntas rápidas y te respondemos por WhatsApp con precio y fechas.</p>
         <ul class="promise">
-          <li>¿Algo pequeño, como una palabra o una fecha? Tienes un camino exprés.</li>
+          <li>¿Algo pequeño, como una palabra o una fecha? Te lo enseñamos en varias letras antes de decidir.</li>
           <li>Puedes adjuntar fotos de referencia.</li>
           <li>¿Prefieres hablar? <a class="link" style="font-size:13px" href={waLink('Hola Tezy, quiero un presupuesto.')} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></li>
         </ul>
@@ -139,10 +139,10 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
     </div>
   </section>
 
-  <!-- 8 · Visítanos -->
+  <!-- 8 · Contacto -->
   <section class="sec" id="visitanos">
     <div class="wrap">
-      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">6</span>Visítanos</p><h2 class="h2">El estudio</h2><span class="sign">en Sanse</span></div></div>
+      <div class="sec-head rv"><div><p class="eyebrow"><span class="bullet">6</span>Contacto</p><h2 class="h2">Ven al estudio</h2><span class="sign">en Sanse</span></div></div>
       <div class="visit">
         <ul class="info">
           <li><span>Dirección</span><span><b>{STUDIO.address}</b><br />{STUDIO.postal} {STUDIO.city}<br /><a class="link" style="display:inline-block;margin-top:10px" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Cómo llegar →</a></span></li>
@@ -156,13 +156,12 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
         <div class="map" id="map" data-embed={STUDIO.mapEmbed}>
           <div>
             <Icon name="pin" />
-            <p>El mapa de Google se carga solo si lo pides (usa cookies de Google).</p>
+            <p>Para ver el mapa cargamos Google Maps, que usa cookies.</p>
             <button class="btn sm" type="button" data-load-map>Ver mapa</button>
             <a class="btn sm" style="margin-left:8px" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Abrir en Google Maps</a>
           </div>
         </div>
       </div>
-      <p style="font-size:13px;margin-top:18px">Horario y WhatsApp pendientes de confirmar con el estudio.</p>
     </div>
   </section>
 </Base>

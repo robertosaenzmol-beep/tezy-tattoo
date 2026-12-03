@@ -58,7 +58,7 @@ if (root) {
   async function start(opts = {}) {
     run++; msgs.innerHTML = ''; setComp(''); setProg(0, 0);
     S = { path: null, artist: opts.artist || null, ref: opts.ref || null };
-    if (!(await bot('¡Hola! Soy del equipo de Tezy. Te hago unas preguntas rápidas y te mandamos presupuesto.', 300))) return;
+    if (!(await bot('¡Hola! Somos el equipo de Tezy. Te hacemos unas preguntas rápidas y te mandamos presupuesto.', 300))) return;
     if (S.ref) {
       await bot(`Has elegido como referencia <b>${esc(S.ref.title)}</b>.<div class="thumbs"><img src="${esc(S.ref.src)}" alt=""></div>`);
       return personal();
@@ -137,7 +137,7 @@ if (root) {
   /* ---------- Camino exprés ---------- */
   async function express() {
     S.path = 'Exprés'; const T = 4;
-    setProg(1, T); await bot('¿Qué palabra, fecha o símbolo quieres? Escríbelo y te lo enseño en varias letras.');
+    setProg(1, T); await bot('¿Qué palabra, fecha o símbolo quieres? Escríbelo y te lo enseñamos en varias letras.');
     const styles = [['fina', 'Fina'], ['script', 'Manuscrita'], ['gotica', 'Gótica'], ['maquina', 'Máquina de escribir']];
     let letter = null;
     setComp(`<div class="row"><input class="field" type="text" maxlength="28" placeholder="Ej.: Mamá, 12.03.2019, Libertad…"></div>
