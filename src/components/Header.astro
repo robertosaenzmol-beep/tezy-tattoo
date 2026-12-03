@@ -1,17 +1,32 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-tezy.jpg';
+import Icon from './Icon.astro';
 const { page } = Astro.props;
+// El menú es el protagonista: cada sección con su número, como las paradas de la línea de metro.
+const LINKS = [
+  ['/trabajos/', 'Trabajos', 'trabajos'],
+  ['/#artistas', 'Artistas', 'artistas'],
+  ['/#estudio', 'Estudio', 'estudio'],
+  ['/#merch', 'Merch', 'merch'],
+  ['/#visitanos', 'Contacto', 'visitanos'],
+];
 ---
 <header class="hdr" id="hdr">
-  <nav class="left" aria-label="Principal">
-    <a href="/trabajos/" aria-current={page === 'trabajos' ? 'page' : undefined}>Trabajos</a>
-    <a href="/#artistas">Artistas</a>
-    <a href="/#estudio">Estudio</a>
+  <a class="hbrand" href="/" aria-label="Tezy Tattoo, inicio"><Image src={logo} alt="" width={84} height={84} loading="eager" /><span>Tezy Tattoo</span></a>
+  <nav class="mainnav" aria-label="Principal">
+    {LINKS.map(([href, label, key], i) => (
+      <a href={href} data-spy={key} aria-current={page === key ? 'page' : undefined}><span class="n" aria-hidden="true"></span>{label}</a>
+    ))}
   </nav>
-  <a class="logo" href="/" aria-label="Tezy Tattoo, inicio"><Image src={logo} alt="Tezy Tattoo" width={92} height={92} loading="eager" /></a>
   <div class="right">
-    <nav aria-label="Contacto"><a href="/#visitanos">Contacto</a></nav>
-    <a class="btn ac sm" href="/#presupuesto">Pide presupuesto</a>
+    <a class="btn sm ghost" href="/#presupuesto">Presupuesto</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Abrir menú"><Icon name="menu" /></button>
   </div>
 </header>
+<div class="mnav" id="mnav" hidden>
+  <nav aria-label="Menú">
+    {LINKS.map(([href, label], i) => (<a href={href}><span class="n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{label}<Icon name="arrow" /></a>))}
+    <a href="/#presupuesto" class="sub">Pedir presupuesto</a>
+  </nav>
+</div>

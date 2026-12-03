@@ -76,3 +76,23 @@ if (map && btn) btn.addEventListener('click', () => {
   };
   addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
 })();
+
+/* Menú: marca la sección en la que estás y menú móvil a pantalla completa */
+(function nav() {
+  const links = [...document.querySelectorAll('.mainnav a[data-spy]')];
+  const targets = links.map((a) => [a, document.getElementById(a.dataset.spy === 'trabajos' ? 'trabajos' : a.dataset.spy)]).filter(([, s]) => s);
+  if (targets.length && location.pathname === '/' || location.pathname.endsWith('/index.html')) {
+    const spy = () => {
+      let cur = null; const mid = innerHeight * 0.35;
+      targets.forEach(([a, s]) => { const r = s.getBoundingClientRect(); if (r.top < mid && r.bottom > mid) cur = a; });
+      links.forEach((a) => a.classList.toggle('on', a === cur));
+    };
+    addEventListener('scroll', spy, { passive: true }); spy();
+  }
+  const btn = document.querySelector('.menu-btn'), panel = document.getElementById('mnav');
+  if (!btn || !panel) return;
+  const set = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú'); document.body.style.overflow = open ? 'hidden' : ''; };
+  btn.addEventListener('click', () => set(panel.hidden));
+  panel.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) set(false); });
+})();
