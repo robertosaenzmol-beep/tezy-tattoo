@@ -7,9 +7,6 @@ import { STUDIO, RATING, REVIEWS, ARTISTS, THEMES, WORKS, STRIP, HERO_PHOTO, HOU
 import { photo } from '../data/photos.js';
 import heroImg from '../assets/fotos/hero-chimpance.jpg';
 import logo from '../assets/logo-tezy.jpg';
-import textura from '../assets/fotos/textura-titular.jpg';
-import { getImage } from 'astro:assets';
-const tex = (await getImage({ src: textura, width: 917, format: 'webp', quality: 80 })).src;
 const stripItems = [...STRIP, ...STRIP]; // duplicada para el bucle infinito
 const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
 ---
@@ -18,7 +15,7 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
   <section class="hero" id="inicio">
     <div class="txt">
       <Image class="hlogo rise" src={logo} alt="Tezy Tattoo" width={160} height={160} loading="eager" />
-      <h1 class="rise"><span class="h1-pre">Estudio de tatuajes en San Sebastián de los Reyes, Madrid</span><span class="h1 inked" style={`--tex:url(${tex})`}>El arte del buen tatuaje</span></h1>
+      <h1 class="rise"><span class="h1-pre">Estudio de tatuajes en San Sebastián de los Reyes, Madrid</span><span class="h1 big">El arte del<br />buen tatuaje</span></h1>
       <p class="hsub rise">Realismo black &amp; grey y diseños a medida, de la idea a la piel.</p>
       <div class="acts rise">
         <button class="btn ac" type="button" data-open-chat>Cuéntanos tu idea <Icon name="arrow" /></button>
