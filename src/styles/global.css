@@ -446,3 +446,18 @@ body.chat-open .mbar,body.chat-open .wa-float{display:none}
   .hero .acts{display:flex;margin-top:18px;gap:20px}
   .hero .acts .btn{flex:none}
 }
+
+/* Titular «tatuado»: las letras se rellenan con un trabajo real del estudio que se desplaza despacio */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .h1.inked{color:transparent;background:linear-gradient(180deg,rgba(255,250,242,.38),rgba(255,250,242,.12)),var(--tex) center/cover,var(--ink);background-size:100% 100%,520px auto,100% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px rgba(242,237,230,.22);animation:inkDrift 38s ease-in-out infinite alternate}
+  @keyframes inkDrift{from{background-position:0 0,0% 20%,0 0}to{background-position:0 0,100% 70%,0 0}}
+}
+/* Hero más compacto: la tira de trabajos asoma a mitad en la primera pantalla */
+.hero{min-height:clamp(480px,calc(100svh - var(--head) - 160px),640px)}
+.hlogo{width:54px;height:54px;margin-bottom:22px}
+.hero .txt{padding-top:clamp(32px,4.5vw,64px);padding-bottom:clamp(32px,4.5vw,64px)}
+.hero .h1{font-size:clamp(42px,5.2vw,84px)}
+@media(max-width:860px){
+  .hero{min-height:calc(100svh - var(--head) - 66px - 115px - env(safe-area-inset-bottom))}
+  .h1.inked{-webkit-text-stroke:.6px rgba(242,237,230,.35);background:linear-gradient(180deg,rgba(255,250,242,.6),rgba(255,250,242,.35)),var(--tex) center/cover,var(--ink);background-size:100% 100%,360px auto,100% 100%;-webkit-background-clip:text;background-clip:text}
+}
