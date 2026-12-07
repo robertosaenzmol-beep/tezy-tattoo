@@ -8,6 +8,7 @@ if (root) {
   const prog = document.getElementById('chat-prog');
   const ARTISTS = JSON.parse(root.dataset.artists);
   const WA = root.dataset.wa;
+  const ORIGIN = root.dataset.origin || 'Web';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ICON = {
@@ -59,7 +60,8 @@ if (root) {
   async function start(opts = {}) {
     run++; msgs.innerHTML = ''; setComp(''); setProg(0, 0);
     S = { path: null, artist: opts.artist || null, ref: opts.ref || null };
-    if (!(await bot('¡Hola! Somos el equipo de Tezy. Te hacemos unas preguntas rápidas y te mandamos presupuesto.', 300))) return;
+    const hello = { Instagram: '¡Hola! Gracias por escribirnos desde Instagram. ', WhatsApp: '¡Hola! Gracias por escribirnos por WhatsApp. ' }[ORIGIN] || '¡Hola! ';
+    if (!(await bot(`${hello}Somos el equipo de Tezy. Te hacemos unas preguntas rápidas y te mandamos presupuesto.`, 300))) return;
     if (S.ref) {
       await bot(`Has elegido como referencia <b>${esc(S.ref.title)}</b>.<div class="thumbs"><img src="${esc(S.ref.src)}" alt=""></div>`);
       return quote('A medida');
@@ -139,7 +141,7 @@ if (root) {
   }
   async function summary() {
     setProg(1, 1);
-    const rows = [['Tipo', S.path], ['Zona', S.zone], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size]]), ['Primer tatuaje', S.first.startsWith('Sí') ? 'Sí' : 'No'], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'],
+    const rows = [['Origen', ORIGIN], ['Tipo', S.path], ['Zona', S.zone], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size]]), ['Primer tatuaje', S.first.startsWith('Sí') ? 'Sí' : 'No'], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'],
       ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], ['WhatsApp', S.phone], ['Email', S.email]];
     await bot(`Repasamos:<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:14px">${rows.map(([k, v]) => `<span style="opacity:.7">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>`);
     choose([['ok', 'Enviar solicitud'], ['re', 'Empezar de nuevo']], (v) => { if (v === 're') return start(); done(); });
@@ -147,7 +149,7 @@ if (root) {
   async function done() {
     me('Enviar solicitud');
     await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te escribe por WhatsApp. La copia del presupuesto te llega a ${esc(S.email)}.`, 700);
-    note('Demo: en la versión real esta solicitud llega al momento al panel del estudio, con su origen etiquetado.');
+    note(`Demo: en la versión real esta solicitud llega al momento al panel del estudio, etiquetada como <b>${esc(ORIGIN)}</b>.`);
     choose([['re', 'Enviar otra idea']], () => start());
   }
 

@@ -9,7 +9,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { STUDIO, RATING } from '../data/site.js';
 
-const { title = `${STUDIO.name} · Estudio de tatuaje realista en ${STUDIO.city}`, description = `Realismo black & grey en ${STUDIO.city}. ${STUDIO.tagline}. ${RATING.score} ★ en Google. Pide tu presupuesto en un minuto.`, page = 'home' } = Astro.props;
+const { title = `${STUDIO.name} · Estudio de tatuaje realista en ${STUDIO.city}`, description = `Realismo black & grey en ${STUDIO.city}. ${STUDIO.tagline}. ${RATING.score} ★ en Google. Pide tu presupuesto en un minuto.`, page = 'home', bare = false } = Astro.props;
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'TattooParlor', name: STUDIO.name, telephone: STUDIO.phone, email: STUDIO.email,
   address: { '@type': 'PostalAddress', streetAddress: STUDIO.address, postalCode: STUDIO.postal, addressLocality: STUDIO.city, addressRegion: 'Madrid', addressCountry: 'ES' },
@@ -29,10 +29,10 @@ const jsonLd = {
   <meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:type" content="website">
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </head>
-<body>
-  <Header page={page} />
+<body class={bare ? 'bare' : undefined}>
+  {!bare && <Header page={page} />}
   <main><slot /></main>
-  <Footer />
+  {!bare && <Footer />}
   <script>import '../scripts/site.js';</script>
 </body>
 </html>

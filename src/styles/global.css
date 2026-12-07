@@ -468,3 +468,14 @@ body.chat-open .mbar,body.chat-open .wa-float{display:none}
 /* Móviles bajos: que el texto no tape los ojos */
 @media(max-width:860px){.hero{min-height:max(520px,calc(100svh - var(--head) - 66px - 115px - env(safe-area-inset-bottom)))}}
 @media(max-width:860px) and (max-height:780px){.hsub{display:none}.hero .acts{margin-top:14px}}
+
+/* ============ Páginas de bot (/ig, /wa): solo la conversación ============ */
+body.bare{overflow:hidden;padding:0!important}
+.botpage{height:100dvh;display:flex;justify-content:center;background:var(--bg)}
+.chat.bot{width:100%;max-width:760px;height:100%;min-height:0;max-height:none;border-radius:0;border-top:0;border-bottom:0}
+.chat.bot .chat-top{padding-top:calc(14px + env(safe-area-inset-top))}
+.chat.bot .composer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.bot-web{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font:600 12px/1 var(--sans);white-space:nowrap}
+.bot-web svg{width:14px;height:14px}
+.bot-web:hover{border-color:var(--ac);color:var(--ac)}
+@media(max-width:760px){.chat.bot{border:0}}

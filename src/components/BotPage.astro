@@ -1,0 +1,9 @@
+---
+// Página de bot para quien llega desde Instagram o WhatsApp: solo la conversación, a pantalla completa.
+import Base from '../layouts/Base.astro';
+import Quote from './Quote.astro';
+const { origin } = Astro.props;
+---
+<Base title={`Pide tu presupuesto · Tezy Tattoo`} page={`bot-${origin}`} bare>
+  <div class="botpage"><Quote framed={false} origin={origin} /></div>
+</Base>

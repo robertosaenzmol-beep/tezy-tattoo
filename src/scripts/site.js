@@ -100,7 +100,7 @@ if (map && btn) btn.addEventListener('click', () => {
 
 /* Chat de presupuesto: se abre a pantalla completa en cuanto el visitante interactúa */
 (function chatFull() {
-  const chat = document.getElementById('chat'); if (!chat) return;
+  const chat = document.getElementById('chat'); if (!chat || chat.classList.contains('bot')) return;
   const ph = document.createElement('div'); // reserva el hueco para que la página no salte
   const open = () => {
     if (chat.classList.contains('full')) return;
