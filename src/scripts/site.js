@@ -117,5 +117,7 @@ if (map && btn) btn.addEventListener('click', () => {
   chat.addEventListener('click', (e) => { if (!e.target.closest('.chat-min')) open(); }); // después de que el chat procese el clic
   chat.addEventListener('focusin', (e) => { if (!e.target.closest('.chat-min') && e.target.matches('textarea,input')) open(); });
   chat.querySelector('.chat-min').addEventListener('click', close);
+  // Botones «Cuéntanos tu idea» / «Presupuesto»: abren el chat aquí mismo, sin salir de la web
+  document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); chat.querySelector('.opt, .field')?.focus({ preventScroll: true }); }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 })();

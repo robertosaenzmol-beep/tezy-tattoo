@@ -20,13 +20,13 @@ const LINKS = [
     ))}
   </nav>
   <div class="right">
-    <a class="btn sm ghost" href="/#presupuesto">Pide presupuesto</a>
+    <a class="btn sm ghost" href="/#presupuesto" data-open-chat>Pide presupuesto</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Abrir menú"><Icon name="menu" /></button>
   </div>
 </header>
 <div class="mnav" id="mnav" hidden>
   <nav aria-label="Menú">
     {LINKS.map(([href, label], i) => (<a href={href}><span class="n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{label}<Icon name="arrow" /></a>))}
-    <a href="/#presupuesto" class="sub">Pide presupuesto</a>
+    <a href="/#presupuesto" class="sub" data-open-chat>Pide presupuesto</a>
   </nav>
 </div>
