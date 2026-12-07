@@ -1,5 +1,6 @@
 /* Chat de presupuesto: un formulario guiado con forma de conversación.
-   Tres caminos: personalizado, exprés (algo pequeño) y dudas. Sin IA y sin coste por mensaje. */
+   Primero las preguntas básicas (zona, tamaño, primer tatuaje, artista) y luego los detalles.
+   El estilo de letra y el diseño se dejan al artista. Sin IA y sin coste por mensaje. */
 const root = document.getElementById('chat');
 if (root) {
   const msgs = document.getElementById('chat-msgs');
@@ -61,38 +62,57 @@ if (root) {
     if (!(await bot('¡Hola! Somos el equipo de Tezy. Te hacemos unas preguntas rápidas y te mandamos presupuesto.', 300))) return;
     if (S.ref) {
       await bot(`Has elegido como referencia <b>${esc(S.ref.title)}</b>.<div class="thumbs"><img src="${esc(S.ref.src)}" alt=""></div>`);
-      return personal();
+      return quote('A medida');
     }
-    if (S.artist) { await bot(`Perfecto, se lo pasamos a <b>${esc(artistName(S.artist))}</b>.`); return personal(); }
-    await bot('¿Qué te quieres tatuar?');
-    choose([['p', 'Una pieza personalizada'], ['x', 'Algo pequeño (palabra, fecha, símbolo)'], ['d', 'Solo tengo una duda']], (v, l) => {
-      me(l); if (v === 'p') personal(); else if (v === 'x') express(); else faq();
+    if (S.artist) { await bot(`Perfecto, se lo pasamos a <b>${esc(artistName(S.artist))}</b>.`); return quote('A medida'); }
+    await bot('¿Qué tienes en mente?');
+    choose([['m', 'Un diseño a medida'], ['s', 'Algo pequeño (palabra, fecha, símbolo)'], ['d', 'Solo tengo una duda']], (v, l) => {
+      me(l); if (v === 'd') faq(); else quote(v === 's' ? 'Pequeño' : 'A medida');
     });
   }
   const artistName = (id) => (ARTISTS.find(([i]) => i === id) || [null, 'el estudio'])[1];
 
-  /* ---------- Camino personalizado ---------- */
-  async function personal() {
-    S.path = 'Personalizado'; const T = S.artist ? 5 : 6; let n = 0;
-    setProg(++n, T);
-    await bot('Cuéntanos tu idea con tus palabras. <span style="opacity:.75">No hace falta tenerlo claro.</span> Si tienes fotos de referencia, adjúntalas con el clip.');
-    ask({ placeholder: 'Ej.: retrato de mi abuela', multiline: true, attach: true, validate: (v) => (v.length < 4 ? 'Cuéntanos un poco más.' : ''),
-      onSend: async (v, files) => {
-        S.idea = v; S.photos = files.length;
-        me(v, files.length ? `<div class="thumbs">${files.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : '');
-        setProg(++n, T); await bot('¿En qué zona del cuerpo?');
-        choose(['Antebrazo', 'Brazo', 'Pierna', 'Espalda', 'Pecho', 'Mano', 'Cuello', 'Otra'].map((z) => [z, z]), async (z) => {
-          S.zone = z; me(z); setProg(++n, T); await bot('¿Qué tamaño más o menos?');
-          choose([['s', 'Menos de 10 cm'], ['m', '10–20 cm'], ['l', 'Más de 20 cm'], ['xl', 'Pieza grande o manga']], async (_, size) => {
-            S.size = size; me(size);
-            const next = async () => { setProg(++n, T); await bot('¿Cómo te llamas?'); askName(() => contact(++n, T)); };
-            if (S.artist) return next();
-            setProg(++n, T); await bot('¿Con quién te gustaría tatuarte?');
-            choose([['any', 'Me da igual'], ...ARTISTS], (a, l) => { S.artist = a === 'any' ? null : a; me(l); next(); });
-          });
-        });
-      } });
+  /* ---------- Presupuesto: primero lo básico, después los detalles ---------- */
+  // Si el visitante reinicia el chat a mitad, el recorrido anterior se corta aquí
+  const say = async (h) => { if (!(await bot(h))) throw new Error('reinicio'); };
+  function quote(kind) { quoteFlow(kind).catch((e) => { if (e.message !== 'reinicio') console.error(e); }); }
+  async function quoteFlow(kind) {
+    S.path = kind; const small = kind === 'Pequeño';
+    const steps = ['zona', ...(small ? [] : ['tamano']), 'primero', ...(S.artist ? [] : ['artista']), 'detalles', 'nombre', 'contacto'];
+    const T = steps.length; const at = (k) => setProg(steps.indexOf(k) + 1, T);
+
+    at('zona'); await say('¿En qué zona del cuerpo?');
+    const zones = small ? ['Muñeca', 'Dedo o mano', 'Antebrazo', 'Tobillo', 'Detrás de la oreja', 'Clavícula', 'Otra'] : ['Antebrazo', 'Brazo', 'Pierna', 'Espalda', 'Pecho', 'Mano', 'Cuello', 'Otra'];
+    const zone = await pick(zones.map((z) => [z, z])); S.zone = zone;
+
+    if (!small) {
+      at('tamano'); await say('¿Qué tamaño más o menos?');
+      S.size = await pick([['s', 'Menos de 10 cm'], ['m', '10–20 cm'], ['l', 'Más de 20 cm'], ['xl', 'Pieza grande o manga']]);
+    } else S.size = 'Pequeño';
+
+    at('primero'); await say('¿Es tu primer tatuaje?');
+    S.first = await pick([['si', 'Sí, el primero'], ['no', 'No, ya tengo alguno']]);
+
+    if (!S.artist) {
+      at('artista'); await say('¿Con quién te gustaría tatuarte?');
+      const a = await pickRaw([['any', 'Me da igual'], ...ARTISTS]); S.artist = a === 'any' ? null : a;
+    }
+
+    at('detalles');
+    await say(small
+      ? 'Ahora los detalles: escribe la palabra, fecha o símbolo y cuéntanos cualquier cosa importante. <span style="opacity:.75">La letra y el diseño los vemos contigo.</span>'
+      : 'Ahora los detalles: cuéntanos tu idea con tus palabras (qué quieres, si lo ves en black & grey o en color…). <span style="opacity:.75">No hace falta tenerlo claro.</span> Si tienes fotos de referencia, adjúntalas con el clip.');
+    const { v, files } = await askP({ placeholder: small ? 'Ej.: «Libertad» en la muñeca' : 'Ej.: retrato de mi abuela', multiline: true, attach: true, validate: (x) => (x.length < 2 ? 'Cuéntanos un poco más.' : '') });
+    S.idea = v; S.photos = files.length;
+    me(v, files.length ? `<div class="thumbs">${files.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : '');
+
+    at('nombre'); await say('¿Cómo te llamas?');
+    askName(() => contact(steps.indexOf('contacto') + 1, T));
   }
+  // Versiones con promesa de las piezas del compositor
+  const pick = (options) => new Promise((res) => choose(options, (_, l) => { me(l); res(l); }));
+  const pickRaw = (options) => new Promise((res) => choose(options, (v, l) => { me(l); res(v); }));
+  const askP = (o) => new Promise((res) => ask({ ...o, onSend: (v, files) => res({ v, files }) }));
   function askName(then) {
     ask({ placeholder: 'Tu nombre', validate: (v) => (v.length < 2 ? 'Escribe tu nombre.' : ''), onSend: (v) => { S.name = v; me(v); then(); } });
   }
@@ -120,46 +140,17 @@ if (root) {
   }
   async function summary() {
     setProg(1, 1);
-    const rows = S.path === 'Exprés'
-      ? [['Qué', `${S.text} (${S.letter})`], ['Zona', S.zone], ['Nombre', S.name], [S.via, S.contact]]
-      : [['Idea', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Zona', S.zone], ['Tamaño', S.size], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'], ['Nombre', S.name], [S.via, S.contact]];
+    const rows = [['Tipo', S.path], ['Zona', S.zone], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size]]), ['Primer tatuaje', S.first.startsWith('Sí') ? 'Sí' : 'No'], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'],
+      ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], [S.via, S.contact]];
     await bot(`Repasamos:<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:14px">${rows.map(([k, v]) => `<span style="opacity:.7">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>`);
     choose([['ok', 'Enviar solicitud'], ['re', 'Empezar de nuevo']], (v) => { if (v === 're') return start(); done(); });
   }
   async function done() {
     me('Enviar solicitud');
     const by = S.via === 'Email' ? 'por email' : 'por WhatsApp';
-    await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! ${S.path === 'Exprés' ? 'Te pasamos precio y huecos libres' : 'Un artista revisa tu idea y te manda el presupuesto'} ${by}.`, 700);
+    await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te manda el presupuesto ${by}.`, 700);
     note('Demo: en la versión real esta solicitud llega al momento al panel del estudio, con su origen etiquetado.');
     choose([['re', 'Enviar otra idea']], () => start());
-  }
-
-  /* ---------- Camino exprés ---------- */
-  async function express() {
-    S.path = 'Exprés'; const T = 4;
-    setProg(1, T); await bot('¿Qué palabra, fecha o símbolo quieres? Escríbelo y te lo enseñamos en varias letras.');
-    const styles = [['fina', 'Fina'], ['script', 'Manuscrita'], ['gotica', 'Gótica'], ['maquina', 'Máquina de escribir']];
-    let letter = null;
-    setComp(`<div class="row"><input class="field" type="text" maxlength="28" placeholder="Ej.: Mamá, 12.03.2019, Libertad…"></div>
-      <div class="lett">${styles.map(([k, l]) => `<button type="button" data-k="${k}" data-l="${l}"><small>${l}</small><span class="f-${k}">Tu texto</span></button>`).join('')}</div>
-      <div class="err" role="alert"></div>`);
-    const f = comp.querySelector('.field');
-    f.addEventListener('input', () => comp.querySelectorAll('.lett span').forEach((s) => { s.textContent = f.value || 'Tu texto'; }));
-    if (matchMedia('(hover:hover)').matches) f.focus({ preventScroll: true });
-    comp.querySelectorAll('.lett button').forEach((b) => b.addEventListener('click', async () => {
-      const v = f.value.trim(); if (!v) return err('Escribe primero el texto.');
-      letter = b.dataset.l; S.text = v; S.letter = letter; setComp('');
-      me(`${v} · letra ${letter.toLowerCase()}`);
-      setProg(2, T); await bot('¿Dónde lo quieres?');
-      choose(['Muñeca', 'Dedo', 'Antebrazo', 'Tobillo', 'Detrás de la oreja', 'Clavícula', 'Otra'].map((z) => [z, z]), async (z) => {
-        S.zone = z; me(z); setProg(3, T); await bot('¿Cómo te llamas?');
-        askName(async () => {
-          setProg(4, T); await bot(`Genial, ${esc(S.name.split(' ')[0])}. ¿Tu WhatsApp? Te pasamos precio y huecos por ahí.`);
-          ask({ placeholder: 'Tu WhatsApp (600 000 000)', type: 'tel', validate: (v2) => (v2.replace(/\D/g, '').length < 9 ? 'Revisa el número: necesitamos 9 cifras.' : ''),
-            onSend: (v2) => { S.via = 'WhatsApp'; S.contact = v2; me(v2); summary(); } });
-        });
-      });
-    }));
   }
 
   /* ---------- Dudas ---------- */
@@ -175,7 +166,7 @@ if (root) {
     await bot('Claro, ¿qué quieres saber?');
     const menu = () => choose([...FAQ.map(([q], i) => [i, q]), ['p', 'Quiero pedir presupuesto'], ['h', 'Hablar con una persona']], async (v, l) => {
       me(l);
-      if (v === 'p') return personal();
+      if (v === 'p') return quote('A medida');
       if (v === 'h') {
         await bot(`Te atendemos por WhatsApp: <a class="link" style="font-size:13px" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola Tezy, tengo una pregunta.')}" target="_blank" rel="noopener">abrir WhatsApp</a>`);
         return menu();
