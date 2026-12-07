@@ -29,7 +29,7 @@ if (root) {
   }
   function me(text, extraHtml = '') { const m = document.createElement('div'); m.className = 'msg me'; m.innerHTML = esc(text) + extraHtml; msgs.append(m); scroll(); }
   function note(html) { const m = document.createElement('div'); m.className = 'msg note'; m.innerHTML = html; msgs.append(m); scroll(); }
-  function setComp(html) { comp.innerHTML = html; }
+  function setComp(html) { comp.innerHTML = html; requestAnimationFrame(scroll); }
   const err = (t) => { const e = comp.querySelector('.err'); if (e) e.textContent = t; };
 
   /* ---------- Piezas del compositor ---------- */
@@ -82,7 +82,7 @@ if (root) {
     const T = steps.length; const at = (k) => setProg(steps.indexOf(k) + 1, T);
 
     at('zona'); await say('¿En qué zona del cuerpo?');
-    const zones = small ? ['Muñeca', 'Dedo o mano', 'Antebrazo', 'Tobillo', 'Detrás de la oreja', 'Clavícula', 'Otra'] : ['Antebrazo', 'Brazo', 'Pierna', 'Espalda', 'Pecho', 'Mano', 'Cuello', 'Otra'];
+    const zones = ['Antebrazo', 'Brazo', 'Muñeca', 'Mano o dedo', 'Pierna', 'Tobillo', 'Espalda', 'Pecho', 'Clavícula', 'Cuello o nuca', 'Detrás de la oreja', 'Otra'];
     const zone = await pick(zones.map((z) => [z, z])); S.zone = zone;
 
     if (!small) {
@@ -118,37 +118,35 @@ if (root) {
   }
   async function contact(n, T) {
     setProg(n, T);
-    await bot(`Encantados, ${esc(S.name.split(' ')[0])}. ¿Por dónde te respondemos?`);
-    let via = 'WhatsApp';
-    const draw = () => {
-      const wa = via === 'WhatsApp';
-      setComp(`<div class="seg" role="group" aria-label="Canal"><button type="button" class="${wa ? 'on' : ''}" data-v="WhatsApp">WhatsApp</button><button type="button" class="${wa ? '' : 'on'}" data-v="Email">Email</button></div>
-        <div class="row"><input class="field" type="${wa ? 'tel' : 'email'}" ${wa ? 'inputmode="tel" autocomplete="tel"' : 'autocomplete="email"'} placeholder="${wa ? 'Tu WhatsApp (600 000 000)' : 'tu@email.com'}"><button type="button" class="send" aria-label="Enviar">${ICON.send}</button></div>
-        <div class="err" role="alert"></div>`);
-      comp.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { via = b.dataset.v; draw(); }));
-      const f = comp.querySelector('.field');
-      const go = () => {
-        const v = f.value.trim();
-        const bad = wa ? v.replace(/\D/g, '').length < 9 && 'Revisa el número: necesitamos 9 cifras.' : !/^\S+@\S+\.\S+$/.test(v) && 'Revisa el email.';
-        if (bad) return err(bad);
-        S.via = via; S.contact = v; setComp(''); me(v); summary();
-      };
-      comp.querySelector('.send').addEventListener('click', go);
-      f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    await say(`Encantados, ${esc(S.name.split(' ')[0])}. Déjanos tu WhatsApp y tu email: te escribimos por WhatsApp y te mandamos copia del presupuesto por email.`);
+    setComp(`<div class="cfields">
+        <label><span>WhatsApp</span><input class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000"></label>
+        <label><span>Email</span><input class="field" type="email" autocomplete="email" placeholder="tu@email.com"></label>
+      </div>
+      <button type="button" class="send wide">Continuar ${ICON.send}</button>
+      <div class="err" role="alert"></div>`);
+    const [tel, mail] = comp.querySelectorAll('.field');
+    const go = () => {
+      const t1 = tel.value.trim(), m1 = mail.value.trim();
+      if (t1.replace(/\D/g, '').length < 9) { tel.focus(); return err('Revisa el WhatsApp: necesitamos 9 cifras.'); }
+      if (!/^\S+@\S+\.\S+$/.test(m1)) { mail.focus(); return err('Revisa el email.'); }
+      S.phone = t1; S.email = m1; setComp(''); me(`${t1} · ${m1}`); summary();
     };
-    draw();
+    comp.querySelector('.send').addEventListener('click', go);
+    tel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mail.focus(); } });
+    mail.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    if (matchMedia('(hover:hover)').matches) tel.focus({ preventScroll: true });
   }
   async function summary() {
     setProg(1, 1);
     const rows = [['Tipo', S.path], ['Zona', S.zone], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size]]), ['Primer tatuaje', S.first.startsWith('Sí') ? 'Sí' : 'No'], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'],
-      ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], [S.via, S.contact]];
+      ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], ['WhatsApp', S.phone], ['Email', S.email]];
     await bot(`Repasamos:<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:14px">${rows.map(([k, v]) => `<span style="opacity:.7">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>`);
     choose([['ok', 'Enviar solicitud'], ['re', 'Empezar de nuevo']], (v) => { if (v === 're') return start(); done(); });
   }
   async function done() {
     me('Enviar solicitud');
-    const by = S.via === 'Email' ? 'por email' : 'por WhatsApp';
-    await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te manda el presupuesto ${by}.`, 700);
+    await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te escribe por WhatsApp. La copia del presupuesto te llega a ${esc(S.email)}.`, 700);
     note('Demo: en la versión real esta solicitud llega al momento al panel del estudio, con su origen etiquetado.');
     choose([['re', 'Enviar otra idea']], () => start());
   }
