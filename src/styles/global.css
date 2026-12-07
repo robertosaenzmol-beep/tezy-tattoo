@@ -101,7 +101,7 @@ strong{color:var(--ink);font-weight:600}
 .hero .ph.eyes-on .eyes{opacity:1;animation:catch 7s 2s ease-in-out infinite}
 @keyframes catch{0%,82%,100%{filter:saturate(1.8) contrast(1.12) brightness(1.18)}88%{filter:saturate(2.1) contrast(1.2) brightness(1.8)}92%{filter:saturate(1.9) contrast(1.15) brightness(1.35)}}
 /* La foto se mete por detrás del texto (escritorio) */
-@media(min-width:861px){.hero .ph{grid-column:1/-1;grid-row:1;margin-left:30%}.hero .ph figcaption{left:auto;right:24px;top:24px;bottom:auto}}
+@media(min-width:861px){.hero .ph{grid-column:1/-1;grid-row:1;margin-left:38%}.hero .ph figcaption{left:auto;right:24px;top:24px;bottom:auto}}
 @keyframes settle{from{transform:scale(1.06);opacity:.2}to{transform:none;opacity:1}}
 .hero .rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
 .hero .rise:nth-child(2){animation-delay:.08s}.hero .rise:nth-child(3){animation-delay:.16s}.hero .rise:nth-child(4){animation-delay:.24s}
