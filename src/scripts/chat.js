@@ -76,7 +76,7 @@ if (root) {
     S.path = 'Personalizado'; const T = S.artist ? 5 : 6; let n = 0;
     setProg(++n, T);
     await bot('Cuéntanos tu idea con tus palabras. <span style="opacity:.75">No hace falta tenerlo claro.</span> Si tienes fotos de referencia, adjúntalas con el clip.');
-    ask({ placeholder: 'Ej.: un retrato de mi abuela en el antebrazo…', multiline: true, attach: true, validate: (v) => (v.length < 4 ? 'Cuéntanos un poco más.' : ''),
+    ask({ placeholder: 'Ej.: retrato de mi abuela', multiline: true, attach: true, validate: (v) => (v.length < 4 ? 'Cuéntanos un poco más.' : ''),
       onSend: async (v, files) => {
         S.idea = v; S.photos = files.length;
         me(v, files.length ? `<div class="thumbs">${files.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : '');

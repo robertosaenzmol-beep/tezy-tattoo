@@ -105,7 +105,7 @@ if (map && btn) btn.addEventListener('click', () => {
   const open = () => {
     if (chat.classList.contains('full')) return;
     ph.style.height = `${chat.offsetHeight}px`; chat.before(ph);
-    chat.classList.add('full'); document.body.classList.add('chat-open');
+    chat.classList.add('full'); document.body.classList.add('chat-open'); chat.closest('.phone')?.classList.add('used');
     chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-modal', 'true'); chat.setAttribute('aria-label', 'Presupuesto');
   };
   const close = () => {

@@ -128,12 +128,13 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
       <div>
         <p class="eyebrow"><span class="bullet">5</span>Presupuesto sin compromiso</p>
         <h2 class="h3">¿Tienes una idea?</h2>
-        <p class="lead">Contesta unas preguntas rápidas y te respondemos por WhatsApp con precio y fechas.</p>
-        <ul class="promise">
-          <li>¿Algo pequeño, como una palabra o una fecha? Te lo enseñamos en varias letras antes de decidir.</li>
-          <li>Puedes adjuntar fotos de referencia.</li>
-          <li>¿Prefieres hablar? <a class="link" style="font-size:13px" href={waLink('Hola Tezy, quiero un presupuesto.')} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></li>
-        </ul>
+        <p class="lead">Es como chatear con el estudio: te hacemos unas preguntas y tú solo tocas las respuestas.</p>
+        <ol class="howto">
+          <li><b>1</b><span><strong>Toca una respuesta</strong> en el móvil. Los botones naranjas son tus opciones.</span></li>
+          <li><b>2</b><span><strong>Cuéntanos tu idea</strong> con tus palabras. Si tienes fotos de referencia, adjúntalas.</span></li>
+          <li><b>3</b><span><strong>Te respondemos por WhatsApp</strong> con precio y fechas libres. Sin compromiso.</span></li>
+        </ol>
+        <p class="soft-q">¿Prefieres hablar directamente? <a href={waLink('Hola Tezy, quiero un presupuesto.')} target="_blank" rel="noopener">Escríbenos por WhatsApp →</a></p>
       </div>
       <Quote />
     </div>
