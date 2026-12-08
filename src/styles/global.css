@@ -478,3 +478,77 @@ body.bare{overflow:hidden;padding:0!important}
 .bot-web svg{width:14px;height:14px}
 .bot-web:hover{border-color:var(--ac);color:var(--ac)}
 @media(max-width:760px){.chat.bot{border:0}}
+
+/* ============ Páginas legales ============ */
+.ftr-legal{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.ftr-legal a{display:inline-flex;align-items:center;min-height:32px}
+.ftr-legal span{opacity:.5}
+.legal-note{display:inline-block;margin:22px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:var(--r);font-size:13px;line-height:1.4;color:var(--ink2)}
+.legal-body{max-width:68ch;font-size:17px;line-height:1.7;color:var(--ink2);overflow-wrap:break-word}
+.legal-body h2{font:700 clamp(20px,2.2vw,24px)/1.2 var(--disp);text-transform:uppercase;letter-spacing:-.005em;color:var(--ink);margin:48px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
+.legal-body h2:first-child{margin-top:0}
+.legal-body p{margin:0 0 14px}
+.legal-body ul{margin:0 0 14px;padding-left:1.2em}
+.legal-body li{margin:0 0 8px}
+.legal-body li::marker{color:var(--ac)}
+.legal-body a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:3px}
+.legal-body a:hover{color:var(--ac)}
+.legal-data{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:10px 24px;margin:0 0 14px;padding:18px 20px;background:var(--s1);border:1px solid var(--line);border-radius:var(--r)}
+.legal-data dt{font:700 12px/1.9 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.legal-data dd{margin:0;color:var(--ink)}
+.legal-table{overflow-x:auto;margin:0 0 14px;border:1px solid var(--line);border-radius:var(--r)}
+.legal-table table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+.legal-table th{text-align:left;font:700 11px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);background:var(--s1)}
+.legal-table th,.legal-table td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.legal-table tr:last-child td{border-bottom:0}
+.legal-table code{color:var(--ink);font-size:14px;white-space:nowrap}
+.legal-meta{margin-top:48px!important;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+mark.tbd{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac2);padding:1px 5px;border-radius:3px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:560px){
+  .legal-body{font-size:16px}
+  .legal-data{grid-template-columns:1fr;gap:2px;padding:16px}
+  .legal-data dd{margin-bottom:10px}
+  .legal-table thead{display:none}
+  .legal-table table,.legal-table tbody,.legal-table tr,.legal-table td{display:block}
+  .legal-table tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  .legal-table tr:last-child{border-bottom:0}
+  .legal-table td{border:0;padding:4px 14px}
+}
+
+/* ============ Consentimiento chat ============ */
+.consent{display:grid;gap:2px}
+.consent label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.consent input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0 0 0 2px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.consent input::after{content:"";width:6px;height:11px;border:solid var(--on-ac);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .15s}
+.consent input:checked{background:var(--ac);border-color:var(--ac)}
+.consent input:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.consent label:hover input{border-color:var(--ac)}
+.consent input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.consent span{font:600 11px/1.35 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.consent a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:3px}
+.consent a:hover{color:var(--ac2)}
+
+/* ============ Pulido UX ============ */
+/* Chat a pantalla completa y páginas de bot: ocupan solo lo visible cuando se abre el teclado del móvil */
+.chat.full{top:var(--vvt,0);bottom:auto;height:var(--vvh,100dvh)}
+.botpage{height:var(--vvh,100dvh)}
+/* El compositor nunca se come la conversación: si no cabe, se desplaza por dentro */
+.chat .composer{max-height:62%;overflow-y:auto;overscroll-behavior:contain}
+#chat-msgs:focus{outline:none}
+/* Clip de fotos accesible con teclado */
+.attach{position:relative}
+.attach input{display:block;position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.attach:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:3px}
+/* Zonas táctiles de 44 px sin cambiar el aspecto */
+.chat-min{width:44px;height:44px}
+.link,.bot-web,.info a,.ftr nav a{position:relative}
+.link::before,.bot-web::before,.info a::before,.ftr nav a::before{content:"";position:absolute;inset:-12px -6px}
+.bot-web::before{inset:-7px -4px}
+@media(pointer:coarse){.btn.sm{min-height:44px}.ftr-legal a{min-height:44px}}
+/* Visor de trabajos en móvil: flechas arriba, sin tapar la ficha */
+@media(max-width:860px){
+  .lb .nav.p,.lb .nav.n{top:16px}.lb .nav.p{left:16px}.lb .nav.n{left:72px;right:auto}
+  .lb .pic{padding-top:76px}
+  .lb .pic img{max-height:calc(58svh - 52px)}
+  .lb h2{font-size:32px!important}
+}

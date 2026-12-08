@@ -1,0 +1,52 @@
+---
+// Política de cookies (LSSI-CE, art. 22.2). PLANTILLA: la revisa la gestoría del estudio antes de publicar.
+import Base from '../layouts/Base.astro';
+import { STUDIO } from '../data/site.js';
+---
+<Base title="Cookies · Tezy Tattoo" description="Qué cookies usa la web de Tezy Tattoo." page="legal">
+  <Fragment set:html={"<!-- PLANTILLA: texto orientativo pendiente de revisión por la gestoría del estudio. Rellenar los [POR CONFIRMAR] antes de publicar. -->"} />
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Legal</p>
+      <h1 class="h1">Cookies</h1>
+      <p class="lead">Corto: esta web no usa cookies de publicidad ni de analítica.</p>
+      <p class="legal-note">Plantilla pendiente de revisión por la gestoría del estudio.</p>
+    </div>
+  </section>
+  <section class="sec legal" style="padding-top:0">
+    <div class="wrap">
+      <article class="legal-body">
+        <h2>Qué son las cookies</h2>
+        <p>Son pequeños archivos que una web guarda en tu navegador para recordar cosas. Algunas son necesarias para que la web funcione; otras sirven para medir visitas o mostrar anuncios. Estas últimas necesitan tu permiso.</p>
+
+        <h2>Las que usa esta web</h2>
+        <p>Ninguna cookie propia de seguimiento, analítica ni publicidad. Por eso no te mostramos un aviso de cookies al entrar.</p>
+        <p>Sí usamos el almacenamiento del navegador para dos cosas técnicas, que no sirven para seguirte:</p>
+        <div class="legal-table">
+          <table>
+            <thead><tr><th>Nombre</th><th>Dónde</th><th>Para qué</th><th>Duración</th></tr></thead>
+            <tbody>
+              <tr><td><code>tezy-ref</code></td><td>Almacenamiento de sesión</td><td>Recordar el trabajo que eliges como referencia al pasar de la galería al chat.</td><td>Se borra al usarlo o al cerrar la pestaña</td></tr>
+              <tr><td><code>tezy-panel-theme</code></td><td>Almacenamiento local</td><td>Recordar el tema claro u oscuro del panel interno del estudio (solo lo usa el equipo).</td><td>Hasta que lo borres</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Google Maps</h2>
+        <p>En la sección de contacto puedes ver el mapa del estudio. El mapa <strong>no se carga hasta que pulsas «Ver mapa»</strong>. Al pulsarlo, Google carga el mapa y puede guardar sus propias cookies en tu navegador. Esas cookies son de Google, no nuestras: puedes consultarlas en la <a href="https://policies.google.com/technologies/cookies?hl=es" target="_blank" rel="noopener">política de cookies de Google</a>.</p>
+        <p>Si no quieres esas cookies, no pulses el botón: puedes abrir la dirección directamente en Google Maps o venir con la dirección: {STUDIO.address}, {STUDIO.city}.</p>
+
+        <h2>Enlaces a Instagram y WhatsApp</h2>
+        <p>Los enlaces a Instagram y WhatsApp te llevan a sus webs o apps. Allí se aplican sus propias cookies y políticas.</p>
+
+        <h2>Cómo borrar o bloquear cookies</h2>
+        <p>Puedes borrarlas o bloquearlas desde los ajustes de tu navegador (Chrome, Safari, Firefox, Edge…). La web seguirá funcionando.</p>
+
+        <h2>Cambios</h2>
+        <p>Si en el futuro añadimos analítica u otras cookies que necesiten tu permiso, te lo pediremos antes con un aviso y actualizaremos esta página.</p>
+
+        <p class="legal-meta">Más información: <a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Política de privacidad</a><br>Dudas: <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a> · Última actualización: <mark class="tbd">[POR CONFIRMAR: fecha]</mark></p>
+      </article>
+    </div>
+  </section>
+</Base>

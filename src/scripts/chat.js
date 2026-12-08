@@ -30,8 +30,20 @@ if (root) {
   }
   function me(text, extraHtml = '') { const m = document.createElement('div'); m.className = 'msg me'; m.innerHTML = esc(text) + extraHtml; msgs.append(m); scroll(); }
   function note(html) { const m = document.createElement('div'); m.className = 'msg note'; m.innerHTML = html; msgs.append(m); scroll(); }
-  function setComp(html) { comp.innerHTML = html; requestAnimationFrame(scroll); }
+  // Teclado: si el foco estaba en el compositor, no se pierde al cambiar de pregunta
+  let kbd = false;
+  addEventListener('keydown', (e) => { if (['Tab', 'Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) kbd = true; }, true);
+  addEventListener('pointerdown', () => { kbd = false; }, true);
+  msgs.tabIndex = -1;
+  function setComp(html) {
+    const had = comp.contains(document.activeElement) || document.activeElement === msgs;
+    if (had && !html) msgs.focus({ preventScroll: true });
+    comp.innerHTML = html; requestAnimationFrame(scroll);
+    if (html && kbd && (had || document.activeElement === document.body)) comp.querySelector('.opt, .field')?.focus({ preventScroll: true });
+  }
   const err = (t) => { const e = comp.querySelector('.err'); if (e) e.textContent = t; };
+
+  comp.addEventListener('focusin', (e) => { if (e.target.matches('input,textarea')) setTimeout(() => e.target.scrollIntoView({ block: 'nearest' }), 300); });
 
   /* ---------- Piezas del compositor ---------- */
   function choose(options, onPick) {
@@ -40,8 +52,8 @@ if (root) {
   }
   function ask({ placeholder, multiline = false, type = 'text', attach = false, validate, onSend, value = '' }) {
     setComp(`<div class="row">
-      ${attach ? `<label class="attach" title="Adjuntar fotos">${ICON.clip}<input type="file" accept="image/*" multiple></label>` : ''}
-      ${multiline ? `<textarea class="field" rows="1" placeholder="${esc(placeholder)}"></textarea>` : `<input class="field" type="${type}" placeholder="${esc(placeholder)}" value="${esc(value)}" ${type === 'tel' ? 'inputmode="tel" autocomplete="tel"' : ''}>`}
+      ${attach ? `<label class="attach" title="Adjuntar fotos">${ICON.clip}<input type="file" accept="image/*" multiple aria-label="Adjuntar fotos"></label>` : ''}
+      ${multiline ? `<textarea class="field" rows="1" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" enterkeyhint="send"></textarea>` : `<input class="field" type="${type}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" value="${esc(value)}" enterkeyhint="send" ${type === 'tel' ? 'inputmode="tel" autocomplete="tel"' : ''}>`}
       <button type="button" class="send" aria-label="Enviar">${ICON.send}</button></div>
       <div class="thumbs-pre opts"></div><div class="err" role="alert"></div>`);
     const f = comp.querySelector('.field'); const files = [];
@@ -116,23 +128,31 @@ if (root) {
   const pickRaw = (options) => new Promise((res) => choose(options, (v, l) => { me(l); res(v); }));
   const askP = (o) => new Promise((res) => ask({ ...o, onSend: (v, files) => res({ v, files }) }));
   function askName(then) {
-    ask({ placeholder: 'Tu nombre', validate: (v) => (v.length < 2 ? 'Escribe tu nombre.' : ''), onSend: (v) => { S.name = v; me(v); then(); } });
+    ask({ placeholder: 'Tu nombre', type: 'text', validate: (v) => (v.length < 2 ? 'Escribe tu nombre.' : ''), onSend: (v) => { S.name = v; me(v); then(); } });
   }
   async function contact(n, T) {
     setProg(n, T);
     await say(`Encantados, ${esc(S.name.split(' ')[0])}. Déjanos tu WhatsApp y tu email: te escribimos por WhatsApp y te mandamos copia del presupuesto por email.`);
     setComp(`<div class="cfields">
-        <label><span>WhatsApp</span><input class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000"></label>
-        <label><span>Email</span><input class="field" type="email" autocomplete="email" placeholder="tu@email.com"></label>
+        <label><span>WhatsApp</span><input class="field" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="600 000 000"></label>
+        <label><span>Email</span><input class="field" type="email" autocomplete="email" enterkeyhint="done" placeholder="tu@email.com"></label>
+      </div>
+      <div class="consent">
+        <label><input type="checkbox" name="adult"><span>Tengo 18 años o más</span></label>
+        <label><input type="checkbox" name="privacy"><span>Acepto la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a></span></label>
       </div>
       <button type="button" class="send wide">Continuar ${ICON.send}</button>
       <div class="err" role="alert"></div>`);
     const [tel, mail] = comp.querySelectorAll('.field');
+    const adult = comp.querySelector('[name=adult]'), privacy = comp.querySelector('[name=privacy]');
+    [adult, privacy].forEach((c) => c.addEventListener('change', () => err('')));
     const go = () => {
       const t1 = tel.value.trim(), m1 = mail.value.trim();
       if (t1.replace(/\D/g, '').length < 9) { tel.focus(); return err('Revisa el WhatsApp: necesitamos 9 cifras.'); }
       if (!/^\S+@\S+\.\S+$/.test(m1)) { mail.focus(); return err('Revisa el email.'); }
-      S.phone = t1; S.email = m1; setComp(''); me(`${t1} · ${m1}`); summary();
+      if (!adult.checked) { adult.focus(); return err('Para pedir presupuesto tienes que tener 18 años o más.'); }
+      if (!privacy.checked) { privacy.focus(); return err('Marca la casilla de la política de privacidad para seguir.'); }
+      S.phone = t1; S.email = m1; S.adult = true; S.privacy = true; setComp(''); me(`${t1} · ${m1}`); summary();
     };
     comp.querySelector('.send').addEventListener('click', go);
     tel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mail.focus(); } });
@@ -142,7 +162,7 @@ if (root) {
   async function summary() {
     setProg(1, 1);
     const rows = [['Origen', ORIGIN], ['Tipo', S.path], ['Zona', S.zone], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size]]), ['Primer tatuaje', S.first.startsWith('Sí') ? 'Sí' : 'No'], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'],
-      ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], ['WhatsApp', S.phone], ['Email', S.email]];
+      ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], ['WhatsApp', S.phone], ['Email', S.email], ['Consentimiento', S.adult && S.privacy ? 'Sí' : 'No']];
     await bot(`Repasamos:<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:14px">${rows.map(([k, v]) => `<span style="opacity:.7">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>`);
     choose([['ok', 'Enviar solicitud'], ['re', 'Empezar de nuevo']], (v) => { if (v === 're') return start(); done(); });
   }
@@ -150,7 +170,12 @@ if (root) {
     me('Enviar solicitud');
     await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te escribe por WhatsApp. La copia del presupuesto te llega a ${esc(S.email)}.`, 700);
     note(`Demo: en la versión real esta solicitud llega al momento al panel del estudio, etiquetada como <b>${esc(ORIGIN)}</b>.`);
-    choose([['re', 'Enviar otra idea']], () => start());
+    const isBot = root.classList.contains('bot');
+    const after = () => choose([[isBot ? 'web' : 'close', isBot ? 'Ver trabajos del estudio' : 'Volver a la web'], ['re', 'Enviar otra idea']], (v) => {
+      if (v === 're') return start();
+      if (isBot) location.href = '/trabajos/'; else { after(); setTimeout(() => root.querySelector('.chat-min')?.click()); }
+    });
+    after();
   }
 
   /* ---------- Dudas ---------- */
@@ -180,5 +205,6 @@ if (root) {
   document.querySelectorAll('[data-artist]').forEach((b) => b.addEventListener('click', () => start({ artist: b.dataset.artist })));
   let ref = null;
   try { ref = JSON.parse(sessionStorage.getItem('tezy-ref') || 'null'); sessionStorage.removeItem('tezy-ref'); } catch (e) { /* sin almacenamiento */ }
+  if (ref) root.dataset.autoOpen = '1'; // viene de «Quiero algo así»: el chat se abre directamente
   start(ref ? { ref } : {});
 }

@@ -1,0 +1,55 @@
+---
+// Aviso legal (LSSI-CE, art. 10). PLANTILLA: la revisa la gestoría del estudio antes de publicar.
+import Base from '../layouts/Base.astro';
+import { STUDIO } from '../data/site.js';
+const domain = '[POR CONFIRMAR: dominio de la web]';
+---
+<Base title="Aviso legal · Tezy Tattoo" description="Aviso legal de la web de Tezy Tattoo." page="legal">
+  <Fragment set:html={"<!-- PLANTILLA: texto orientativo pendiente de revisión por la gestoría del estudio. Rellenar los [POR CONFIRMAR] antes de publicar. -->"} />
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Legal</p>
+      <h1 class="h1">Aviso legal</h1>
+      <p class="legal-note">Plantilla pendiente de revisión por la gestoría del estudio.</p>
+    </div>
+  </section>
+  <section class="sec legal" style="padding-top:0">
+    <div class="wrap">
+      <article class="legal-body">
+        <h2>Quién está detrás de esta web</h2>
+        <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), estos son los datos del titular de la web <mark class="tbd">{domain}</mark>:</p>
+        <dl class="legal-data">
+          <dt>Titular</dt><dd><mark class="tbd">[POR CONFIRMAR: titular / razón social]</mark></dd>
+          <dt>Nombre comercial</dt><dd>{STUDIO.name}</dd>
+          <dt>NIF</dt><dd><mark class="tbd">[POR CONFIRMAR: NIF]</mark></dd>
+          <dt>Domicilio</dt><dd>{STUDIO.address}, {STUDIO.postal} {STUDIO.city} (Madrid)</dd>
+          <dt>Email</dt><dd><a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a></dd>
+          <dt>Teléfono</dt><dd><a href={STUDIO.phoneHref}>{STUDIO.phone}</a></dd>
+          <dt>Datos registrales</dt><dd><mark class="tbd">[POR CONFIRMAR: inscripción en el Registro Mercantil, solo si es una sociedad]</mark></dd>
+          <dt>Autorización sanitaria</dt><dd><mark class="tbd">[POR CONFIRMAR: número de autorización del centro de tatuaje y piercing de la Comunidad de Madrid]</mark></dd>
+        </dl>
+
+        <h2>Para qué sirve esta web</h2>
+        <p>Esta web da a conocer el estudio, enseña trabajos realizados y permite pedir presupuesto. Pedir presupuesto no obliga a nada: el precio y la cita se cierran después, hablando con el estudio.</p>
+
+        <h2>Uso de la web</h2>
+        <p>Puedes navegar por la web libremente. Te pedimos que la uses de buena fe y que no envíes contenido ilegal, ofensivo o que no sea tuyo (por ejemplo, fotos de otras personas sin su permiso).</p>
+
+        <h2>Fotos y diseños</h2>
+        <p>Las fotos de tatuajes, los diseños, el logo y los textos de esta web son de {STUDIO.name} o de sus artistas, o se usan con su permiso. No los copies ni los uses con fines comerciales sin pedirnos permiso antes.</p>
+        <p>Si eres el autor de algún contenido y crees que no debería estar aquí, escríbenos a <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a> y lo revisamos.</p>
+
+        <h2>Enlaces a otras webs</h2>
+        <p>La web enlaza a Instagram, WhatsApp y Google Maps. Esos servicios tienen sus propias condiciones y no somos responsables de su contenido.</p>
+
+        <h2>Responsabilidad</h2>
+        <p>Intentamos que la información de la web (horarios, precios orientativos, datos de contacto) esté al día, pero puede haber errores o cambios. Ante cualquier duda, confírmalo con el estudio.</p>
+
+        <h2>Ley aplicable</h2>
+        <p>Este aviso legal se rige por la ley española. Si hubiera algún conflicto, se resolverá en los juzgados que correspondan según la ley; si eres consumidor, los de tu domicilio.</p>
+
+        <p class="legal-meta">Más información: <a href="/privacidad/">Política de privacidad</a> · <a href="/cookies/">Política de cookies</a><br>Última actualización: <mark class="tbd">[POR CONFIRMAR: fecha]</mark></p>
+      </article>
+    </div>
+  </section>
+</Base>

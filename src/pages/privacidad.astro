@@ -1,0 +1,91 @@
+---
+// Política de privacidad (RGPD + LOPDGDD). PLANTILLA: la revisa la gestoría del estudio antes de publicar.
+import Base from '../layouts/Base.astro';
+import { STUDIO } from '../data/site.js';
+---
+<Base title="Privacidad · Tezy Tattoo" description="Cómo trata Tezy Tattoo los datos que nos envías al pedir presupuesto." page="legal">
+  <Fragment set:html={"<!-- PLANTILLA: texto orientativo pendiente de revisión por la gestoría del estudio. Rellenar los [POR CONFIRMAR] antes de publicar. -->"} />
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Legal</p>
+      <h1 class="h1">Privacidad</h1>
+      <p class="lead">Qué datos nos das al pedir presupuesto, para qué los usamos y cómo puedes borrarlos.</p>
+      <p class="legal-note">Plantilla pendiente de revisión por la gestoría del estudio.</p>
+    </div>
+  </section>
+  <section class="sec legal" style="padding-top:0">
+    <div class="wrap">
+      <article class="legal-body">
+        <h2>Responsable</h2>
+        <dl class="legal-data">
+          <dt>Responsable</dt><dd><mark class="tbd">[POR CONFIRMAR: titular / razón social]</mark> ({STUDIO.name})</dd>
+          <dt>NIF</dt><dd><mark class="tbd">[POR CONFIRMAR: NIF]</mark></dd>
+          <dt>Dirección</dt><dd>{STUDIO.address}, {STUDIO.postal} {STUDIO.city} (Madrid)</dd>
+          <dt>Email</dt><dd><a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a></dd>
+        </dl>
+
+        <h2>Qué datos tratamos</h2>
+        <p>Solo los que tú nos das en el chat de presupuesto:</p>
+        <ul>
+          <li>Tu nombre, tu número de WhatsApp y tu email.</li>
+          <li>Lo que nos cuentas de tu idea: zona del cuerpo, tamaño, si es tu primer tatuaje, el artista que prefieres y la descripción.</li>
+          <li>Las fotos de referencia que adjuntes, si adjuntas alguna.</li>
+          <li>Tu confirmación de que tienes 18 años o más y de que aceptas esta política.</li>
+        </ul>
+        <p>No te pedimos datos de salud por la web. El consentimiento informado del tatuaje (alergias, medicación, etc.) se firma aparte, en el estudio, el día de la cita.</p>
+        <p>Si en las fotos aparecen otras personas, asegúrate de que te han dado permiso para enviarlas.</p>
+
+        <h2>Para qué los usamos</h2>
+        <ul>
+          <li>Responder a tu solicitud y prepararte un presupuesto.</li>
+          <li>Hablar contigo por WhatsApp o email sobre tu idea.</li>
+          <li>Darte cita y gestionarla (recordatorios, cambios de fecha).</li>
+        </ul>
+        <p>No usamos tus datos para publicidad ni los vendemos. No tomamos decisiones automáticas con ellos.</p>
+
+        <h2>Base legal</h2>
+        <ul>
+          <li><strong>Tu consentimiento</strong>, que das al marcar la casilla del chat. Puedes retirarlo cuando quieras.</li>
+          <li><strong>Medidas precontractuales</strong>: preparar el presupuesto y la cita que nos pides.</li>
+        </ul>
+
+        <h2>Solo para mayores de edad</h2>
+        <p>El chat es solo para mayores de 18 años. Si eres menor, pide a tu padre, madre o tutor que se ponga en contacto con el estudio.</p>
+
+        <h2>Cuánto tiempo los guardamos</h2>
+        <ul>
+          <li>Si no llegas a pedir cita, borramos la solicitud y las fotos en <mark class="tbd">[POR CONFIRMAR: plazo, por ejemplo 12 meses]</mark>.</li>
+          <li>Si te tatúas con nosotros, guardamos los datos de la cita mientras seas cliente y, después, el tiempo que exija la ley (por ejemplo, facturación) <mark class="tbd">[POR CONFIRMAR: plazos legales con la gestoría]</mark>.</li>
+          <li>Si nos pides que los borremos antes, lo hacemos, salvo lo que la ley nos obligue a conservar.</li>
+        </ul>
+
+        <h2>Quién más puede verlos</h2>
+        <p>No cedemos tus datos a nadie salvo obligación legal. Para que la web y el estudio funcionen usamos algunos proveedores que tratan los datos por nuestra cuenta (encargados del tratamiento), con contrato y solo para darnos su servicio:</p>
+        <ul>
+          <li>Alojamiento de la web: <mark class="tbd">[POR CONFIRMAR: proveedor de hosting]</mark>, con servidores en la Unión Europea.</li>
+          <li>Base de datos de solicitudes y citas: <mark class="tbd">[POR CONFIRMAR: proveedor de base de datos]</mark>, con servidores en la Unión Europea.</li>
+          <li>WhatsApp (Meta) y el correo electrónico (Google), cuando hablamos contigo por esos canales. Estas empresas pueden tratar datos fuera de la UE con las garantías que exige el RGPD (por ejemplo, el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo).</li>
+          <li><mark class="tbd">[POR CONFIRMAR: gestoría u otros proveedores, si acceden a datos de clientes]</mark></li>
+        </ul>
+
+        <h2>Tus derechos</h2>
+        <p>Puedes pedirnos en cualquier momento:</p>
+        <ul>
+          <li><strong>Acceso</strong>: saber qué datos tuyos tenemos.</li>
+          <li><strong>Rectificación</strong>: corregir los que estén mal.</li>
+          <li><strong>Supresión</strong>: que los borremos.</li>
+          <li><strong>Oposición</strong> y <strong>limitación</strong> del tratamiento.</li>
+          <li><strong>Portabilidad</strong>: recibirlos en un formato que puedas llevar a otro sitio.</li>
+          <li><strong>Retirar tu consentimiento</strong>, sin que afecte a lo hecho antes.</li>
+        </ul>
+        <p>Para ejercerlos, escríbenos a <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a> o pásate por el estudio. Dinos qué derecho quieres ejercer; si tenemos dudas sobre quién eres, podemos pedirte que lo acredites. Te respondemos en un mes como máximo.</p>
+        <p>Si crees que no hemos tratado bien tus datos, puedes reclamar ante la <strong>Agencia Española de Protección de Datos</strong> (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</p>
+
+        <h2>Seguridad</h2>
+        <p>Guardamos tus datos con medidas razonables para que no se pierdan ni los vea quien no debe. Solo el equipo del estudio accede a ellos.</p>
+
+        <p class="legal-meta">Más información: <a href="/aviso-legal/">Aviso legal</a> · <a href="/cookies/">Política de cookies</a><br>Última actualización: <mark class="tbd">[POR CONFIRMAR: fecha]</mark></p>
+      </article>
+    </div>
+  </section>
+</Base>

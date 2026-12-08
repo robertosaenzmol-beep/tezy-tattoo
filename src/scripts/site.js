@@ -102,8 +102,10 @@ if (map && btn) btn.addEventListener('click', () => {
 (function chatFull() {
   const chat = document.getElementById('chat'); if (!chat || chat.classList.contains('bot')) return;
   const ph = document.createElement('div'); // reserva el hueco para que la página no salte
+  let opener = null; // botón que abrió el chat: recibe el foco al cerrarlo
   const open = () => {
     if (chat.classList.contains('full')) return;
+    if (!chat.contains(document.activeElement)) opener = document.activeElement;
     ph.style.height = `${chat.offsetHeight}px`; chat.before(ph);
     chat.classList.add('full'); document.body.classList.add('chat-open'); chat.closest('.phone')?.classList.add('used');
     chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-modal', 'true'); chat.setAttribute('aria-label', 'Presupuesto');
@@ -112,12 +114,45 @@ if (map && btn) btn.addEventListener('click', () => {
     if (!chat.classList.contains('full')) return;
     chat.classList.remove('full'); document.body.classList.remove('chat-open'); ph.remove();
     chat.removeAttribute('role'); chat.removeAttribute('aria-modal');
+    if (opener && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
     chat.scrollIntoView({ block: 'center' });
+    opener = null;
   };
+  // Foco al abrir: la primera respuesta o, si el bot aún escribe, el botón de cerrar
+  const focusIn = () => (chat.querySelector('#chat-comp .opt, #chat-comp .field') || chat.querySelector('.chat-min')).focus({ preventScroll: true });
   chat.addEventListener('click', (e) => { if (!e.target.closest('.chat-min')) open(); }); // después de que el chat procese el clic
   chat.addEventListener('focusin', (e) => { if (!e.target.closest('.chat-min') && e.target.matches('textarea,input')) open(); });
   chat.querySelector('.chat-min').addEventListener('click', close);
-  // Botones «Cuéntanos tu idea» / «Presupuesto»: abren el chat aquí mismo, sin salir de la web
-  document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); chat.querySelector('.opt, .field')?.focus({ preventScroll: true }); }));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  // Botones «Cuéntanos tu idea» / «Presupuesto» / «Tatúate con…»: abren el chat aquí mismo, sin salir de la web
+  document.querySelectorAll('[data-open-chat], [data-artist]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(); focusIn(); }));
+  addEventListener('keydown', (e) => {
+    if (!chat.classList.contains('full')) return;
+    if (e.key === 'Escape') return close();
+    if (e.key !== 'Tab') return;
+    // El foco no se escapa a la página que queda detrás
+    const f = [...chat.querySelectorAll('button, a[href], input, textarea, [tabindex="0"]')].filter((x) => x.offsetParent !== null && !x.disabled);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (!chat.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // Llega desde «Quiero algo así» o desde «Pide presupuesto» en otra página: el chat se abre directamente
+  if (chat.dataset.autoOpen || location.hash === '#presupuesto') {
+    open();
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+})();
+
+/* Teclado del móvil: el chat a pantalla completa ocupa solo la parte visible, sin quedar tapado */
+(function keyboardFit() {
+  const vv = window.visualViewport; if (!vv) return;
+  const root = document.documentElement, msgs = document.getElementById('chat-msgs');
+  let h = 0;
+  const fit = () => {
+    root.style.setProperty('--vvh', `${vv.height}px`); root.style.setProperty('--vvt', `${vv.offsetTop}px`);
+    if (msgs && vv.height < h) msgs.scrollTop = msgs.scrollHeight; // al abrirse el teclado, se ve el último mensaje
+    h = vv.height;
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
 })();
