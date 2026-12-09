@@ -156,3 +156,27 @@ if (map && btn) btn.addEventListener('click', () => {
   };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
 })();
+
+/* Carrusel de reseñas: avanza solo, se pausa al pasar el ratón o tocarlo, y respeta «reducir movimiento» */
+(function reviews() {
+  const car = document.getElementById('rcar'); if (!car) return;
+  const track = document.getElementById('rtrack'), slides = track.children, dots = [...car.querySelectorAll('.rdots button')];
+  const n = slides.length; let i = 0, timer = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = (k) => {
+    i = (k + n) % n; track.style.transform = `translateX(${-100 * i}%)`;
+    dots.forEach((d, j) => d.setAttribute('aria-selected', j === i));
+    [...slides].forEach((s, j) => s.setAttribute('aria-hidden', j !== i));
+  };
+  const play = () => { if (still || n < 2) return; stop(); timer = setInterval(() => go(i + 1), 6000); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  car.querySelectorAll('.rnav').forEach((b) => b.addEventListener('click', () => { go(i + Number(b.dataset.dir)); play(); }));
+  dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.i)); play(); }));
+  car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', play);
+  car.addEventListener('focusin', stop); car.addEventListener('focusout', play);
+  let x0 = null;
+  track.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+  track.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; play(); });
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
+  go(0); play();
+})();
