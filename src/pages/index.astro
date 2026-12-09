@@ -6,6 +6,7 @@ import Quote from '../components/Quote.astro';
 import { STUDIO, RATING, REVIEWS, ARTISTS, FAQ, THEMES, WORKS, STRIP, HERO_PHOTO, HOURS_TEXT, waLink } from '../data/site.js';
 import { photo } from '../data/photos.js';
 import heroImg from '../assets/fotos/hero-chimpance.jpg';
+import fachada from '../assets/fotos/local/fachada.jpg';
 import logo from '../assets/logo-tezy.jpg';
 const stripItems = [...STRIP, ...STRIP]; // duplicada para el bucle infinito
 const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
@@ -99,6 +100,22 @@ const count = (id) => WORKS.filter((w) => w.themes.includes(id)).length;
         <div class="step"><b>02</b><h3>Te damos presupuesto</h3><p>Un artista del estudio lo revisa y te responde con precio, sesiones y fechas libres.</p></div>
         <div class="step"><b>03</b><h3>Diseñamos y tatuamos</h3><p>Ajustamos el diseño contigo y reservas tu cita. El día de la sesión solo tienes que venir.</p></div>
       </div>
+    </div>
+  </section>
+
+  <!-- 5b · El estudio: fachada -->
+  <section class="sec shop-sec" id="el-estudio">
+    <div class="wrap">
+      <figure class="shop rv">
+        <Image src={fachada} alt="Fachada de Tezy Tattoo en la Av. de Guadarrama, 4, San Sebastián de los Reyes" widths={[800, 1360]} sizes="(max-width:1180px) 100vw, 1180px" />
+        <figcaption>
+          <p class="eyebrow">El estudio</p>
+          <h2 class="h2">Ven a vernos</h2>
+          <p class="shop-addr">Av. de Guadarrama, 4 · San Sebastián de los Reyes</p>
+          <p class="shop-hours">Lun–vie 11:00–15:00 y 16:30–20:00<br />Sáb 11:00–14:00</p>
+          <a class="btn sm" href={STUDIO.mapsUrl} target="_blank" rel="noopener">Cómo llegar <Icon name="arrow" /></a>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
