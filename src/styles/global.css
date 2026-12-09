@@ -617,3 +617,7 @@ mark.tbd{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac2
 .shop{border-radius:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);aspect-ratio:auto;height:clamp(460px,62vw,760px)}
 .shop figcaption{left:max(var(--pad),calc((100vw - var(--max))/2 + var(--pad)))}
 @media(max-width:760px){.shop{height:min(640px,120vw)}}
+/* Fachada: fundido a negro arriba y abajo */
+.shop{border:0}
+.shop::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0%,rgba(17,16,15,0) 22%,rgba(17,16,15,0) 72%,var(--bg) 100%)}
+.shop figcaption{z-index:2}
