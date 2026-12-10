@@ -1,3 +1,4 @@
+import { DB_ENABLED, submitRequest } from '../lib/db.js';
 /* Chat de presupuesto: un formulario guiado con forma de conversación.
    Primero las preguntas básicas (zona, tamaño, primer tatuaje, artista) y luego los detalles.
    El estilo de letra y el diseño se dejan al artista. Sin IA y sin coste por mensaje. */
@@ -56,10 +57,10 @@ if (root) {
       ${multiline ? `<textarea class="field" rows="1" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" enterkeyhint="send"></textarea>` : `<input class="field" type="${type}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" value="${esc(value)}" enterkeyhint="send" ${type === 'tel' ? 'inputmode="tel" autocomplete="tel"' : ''}>`}
       <button type="button" class="send" aria-label="Enviar">${ICON.send}</button></div>
       <div class="thumbs-pre opts"></div><div class="err" role="alert"></div>`);
-    const f = comp.querySelector('.field'); const files = [];
+    const f = comp.querySelector('.field'); const files = []; files.raw = [];
     if (multiline) f.addEventListener('input', () => { f.style.height = 'auto'; f.style.height = Math.min(f.scrollHeight, 140) + 'px'; });
     if (attach) comp.querySelector('input[type=file]').addEventListener('change', (e) => {
-      for (const file of e.target.files) { if (files.length < 3 && file.type.startsWith('image/')) files.push(URL.createObjectURL(file)); }
+      for (const file of e.target.files) { if (files.length < 3 && file.type.startsWith('image/')) { files.push(URL.createObjectURL(file)); files.raw.push(file); } }
       comp.querySelector('.thumbs-pre').innerHTML = files.map((u) => `<img src="${u}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:10px">`).join('') + (files.length ? `<span style="font-size:13px;align-self:center">${files.length}/3 fotos</span>` : '');
     });
     const go = () => { const v = f.value.trim(); const problem = validate ? validate(v, files) : (!v && 'Escribe algo para seguir.'); if (problem) return err(problem); setComp(''); onSend(v, files); };
@@ -117,7 +118,7 @@ if (root) {
       ? 'Ahora los detalles: escribe la palabra, fecha o símbolo y cuéntanos cualquier cosa importante. <span style="opacity:.75">La letra y el diseño los vemos contigo.</span>'
       : 'Ahora los detalles: cuéntanos tu idea con tus palabras (qué quieres, si lo ves en black & grey o en color…). <span style="opacity:.75">No hace falta tenerlo claro.</span> Si tienes fotos de referencia, adjúntalas con el clip.');
     const { v, files } = await askP({ placeholder: small ? 'Ej.: «Libertad» en la muñeca' : 'Ej.: retrato de mi abuela', multiline: true, attach: true, validate: (x) => (x.length < 2 ? 'Cuéntanos un poco más.' : '') });
-    S.idea = v; S.photos = files.length;
+    S.idea = v; S.photos = files.length; S.files = files.raw || [];
     me(v, files.length ? `<div class="thumbs">${files.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : '');
 
     at('nombre'); await say('¿Cómo te llamas?');
@@ -166,10 +167,30 @@ if (root) {
     await bot(`Repasamos:<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:14px">${rows.map(([k, v]) => `<span style="opacity:.7">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>`);
     choose([['ok', 'Enviar solicitud'], ['re', 'Empezar de nuevo']], (v) => { if (v === 're') return start(); done(); });
   }
+  // Lo que se guarda en la base de datos (mismo formato que validan las reglas)
+  function record() {
+    const ref = S.ref ? { titulo: String(S.ref.title || '').slice(0, 120), src: String(S.ref.src || '').slice(0, 300) } : null;
+    return {
+      origen: ORIGIN, tipo: S.path, zona: S.zone, tamano: S.path === 'Pequeño' ? null : S.size,
+      primerTatuaje: S.first.startsWith('Sí'), artistaPedido: S.artist || null,
+      detalles: S.idea, referencia: ref, nombre: S.name, whatsapp: S.phone, email: S.email,
+      consentimiento: { mayorEdad: S.adult === true, privacidad: S.privacy === true },
+    };
+  }
   async function done() {
     me('Enviar solicitud');
+    if (DB_ENABLED) {
+      setComp('<p class="note" style="text-align:center">Enviando tu solicitud…</p>');
+      try { await submitRequest(record(), S.files || []); }
+      catch (e) {
+        console.error(e); setComp('');
+        await bot('Vaya, no hemos podido enviarla. Revisa tu conexión y vuelve a intentarlo.');
+        return choose([['ok', 'Reintentar'], ['re', 'Empezar de nuevo']], (v) => (v === 're' ? start() : done()));
+      }
+      setComp('');
+    }
     await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te escribe por WhatsApp. La copia del presupuesto te llega a ${esc(S.email)}.`, 700);
-    note(`Demo: en la versión real esta solicitud llega al momento al panel del estudio, etiquetada como <b>${esc(ORIGIN)}</b>.`);
+    if (!DB_ENABLED) note(`Demo: en la versión real esta solicitud llega al momento al panel del estudio, etiquetada como <b>${esc(ORIGIN)}</b>.`);
     const isBot = root.classList.contains('bot');
     const after = () => choose([[isBot ? 'web' : 'close', isBot ? 'Ver trabajos del estudio' : 'Volver a la web'], ['re', 'Enviar otra idea']], (v) => {
       if (v === 're') return start();

@@ -1,0 +1,56 @@
+rules_version = '2';
+// Reglas de la base de datos de Tezy Tattoo.
+// - Cualquiera puede CREAR una solicitud desde el chat, con un formato estricto.
+// - Nadie de fuera puede leerlas. El equipo entra con su cuenta:
+//   el estudio (rol "admin") ve todo; cada artista ve lo asignado a él.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data; }
+    function isTeam() { return signedIn() && exists(/databases/$(db)/documents/usuarios/$(request.auth.uid)); }
+    function isAdmin() { return isTeam() && me().rol == 'admin'; }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optStr(v, max) { return v == null || (v is string && v.size() <= max); }
+
+    function validNewRequest(d) {
+      return d.keys().hasAll(['origen', 'tipo', 'zona', 'primerTatuaje', 'detalles', 'nombre', 'whatsapp', 'email', 'consentimiento', 'fotos', 'etapa', 'asignadoA', 'creadoEn', 'v'])
+        && d.keys().hasOnly(['origen', 'tipo', 'zona', 'tamano', 'primerTatuaje', 'artistaPedido', 'detalles', 'referencia', 'nombre', 'whatsapp', 'email', 'consentimiento', 'fotos', 'etapa', 'asignadoA', 'creadoEn', 'v'])
+        && d.origen in ['Web', 'Instagram', 'WhatsApp']
+        && d.tipo in ['A medida', 'Pequeño']
+        && str(d.zona, 2, 40)
+        && optStr(d.get('tamano', null), 40)
+        && d.primerTatuaje is bool
+        && optStr(d.get('artistaPedido', null), 20)
+        && str(d.detalles, 2, 3000)
+        && (d.get('referencia', null) == null || (d.referencia is map && d.referencia.keys().hasOnly(['titulo', 'src']) && str(d.referencia.titulo, 1, 120) && str(d.referencia.src, 1, 300)))
+        && str(d.nombre, 2, 80)
+        && str(d.whatsapp, 9, 20)
+        && str(d.email, 5, 120) && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && d.consentimiento is map && d.consentimiento.mayorEdad == true && d.consentimiento.privacidad == true
+        && d.fotos is list && d.fotos.size() <= 3
+        && d.etapa == 'nueva'
+        && d.asignadoA == d.get('artistaPedido', null)
+        && d.creadoEn == request.time
+        && d.v == 1;
+    }
+
+    match /solicitudes/{id} {
+      allow create: if validNewRequest(request.resource.data);
+      allow read: if isAdmin() || (isTeam() && resource.data.asignadoA == me().artista);
+      // El equipo actualiza la parte del CRM; lo que mandó el cliente no se toca.
+      allow update: if (isAdmin() || (isTeam() && resource.data.asignadoA == me().artista))
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['etapa', 'asignadoA', 'siguiente', 'vence', 'notas', 'presupuesto', 'cita', 'perdida', 'actualizadoEn', 'historial']);
+      allow delete: if isAdmin();
+    }
+
+    // Fichas del equipo: cada uno lee la suya; solo el estudio gestiona el equipo.
+    match /usuarios/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
