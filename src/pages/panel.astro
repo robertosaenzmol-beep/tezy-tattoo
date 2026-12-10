@@ -7,6 +7,8 @@ import '../styles/panel.css';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-tezy.jpg';
 import { USERS } from '../data/demo.js';
+// Con Firebase configurado el panel usa login real; sin él, la demo.
+const LIVE = Boolean(import.meta.env.PUBLIC_FIREBASE_API_KEY && import.meta.env.PUBLIC_FIREBASE_PROJECT_ID);
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -22,7 +24,7 @@ import { USERS } from '../data/demo.js';
   </script>
 </head>
 <body>
-  <!-- LOGIN (demo) -->
+  <!-- LOGIN -->
   <main class="login" id="login">
     <button class="theme" type="button" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"></svg><span></span></button>
     <form class="lcard" id="lform">
@@ -30,13 +32,26 @@ import { USERS } from '../data/demo.js';
       <h1>Panel de artistas</h1>
       <p class="muted">Solo para el equipo de Tezy Tattoo</p>
       <label class="fl" for="lemail">Correo</label>
-      <select id="lemail" class="inp">
-        {USERS.map((u) => <option value={u.id}>{u.email}</option>)}
-      </select>
+      {LIVE ? (
+        <input id="lemail" class="inp" type="email" autocomplete="username" required />
+      ) : (
+        <select id="lemail" class="inp">
+          {USERS.map((u) => <option value={u.id}>{u.email}</option>)}
+        </select>
+      )}
       <label class="fl" for="lpass">Contraseña</label>
-      <input id="lpass" class="inp" type="password" value="demo-tezy" autocomplete="off" />
+      {LIVE ? (
+        <input id="lpass" class="inp" type="password" autocomplete="current-password" required />
+      ) : (
+        <input id="lpass" class="inp" type="password" value="demo-tezy" autocomplete="off" />
+      )}
+      <p class="lerror" id="lerror" role="alert" hidden></p>
       <button class="btn or" type="submit">Entrar</button>
-      <p class="muted lnote">Demo: entra con cualquier usuario.</p>
+      {LIVE ? (
+        <button class="link lnote" id="lforgot" type="button">He olvidado la contraseña</button>
+      ) : (
+        <p class="muted lnote">Demo: entra con cualquier usuario.</p>
+      )}
     </form>
   </main>
 
@@ -46,10 +61,16 @@ import { USERS } from '../data/demo.js';
       <div class="brand"><Image src={logo} alt="" width={72} height={72} /><div><b>Tezy</b><span>Panel</span></div></div>
       <nav class="menu" id="menu"></nav>
       <div class="who">
-        <label class="fl" for="asuser">Ver como</label>
-        <select id="asuser" class="inp sm">
-          {USERS.map((u) => <option value={u.id}>{u.name}{u.role === 'admin' ? ' (todo el estudio)' : ''}</option>)}
-        </select>
+        {LIVE ? (
+          <p class="whoname" id="whoname"></p>
+        ) : (
+          <>
+            <label class="fl" for="asuser">Ver como</label>
+            <select id="asuser" class="inp sm">
+              {USERS.map((u) => <option value={u.id}>{u.name}{u.role === 'admin' ? ' (todo el estudio)' : ''}</option>)}
+            </select>
+          </>
+        )}
         <button class="theme" type="button" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"></svg><span></span></button>
         <button class="link" id="logout" type="button">Cerrar sesión</button>
       </div>

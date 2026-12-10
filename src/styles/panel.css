@@ -283,3 +283,10 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.menu a .lb{display:none}.menu a .lbs{display:block}}
 /* En móvil la cabecera no puede llevar desenfoque: crearía un contenedor para la barra de pestañas fija */
 @media(max-width:900px){.side{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}}
+
+/* Login real */
+.lcard .lerror{margin:12px 0 0;text-align:left;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;color:#ffb4ab;background:rgba(255,80,60,.12);border:1px solid rgba(255,80,60,.35)}
+[data-theme=light] .lcard .lerror{color:#a3261b;background:#fdecea;border-color:#f3b8b1}
+button.lnote{display:block;margin-left:auto;margin-right:auto;background:none;border:0;cursor:pointer;text-decoration:underline}
+.whoname{margin:0 2px 4px;font-weight:600;font-size:14px}
+@media (max-width:900px){ .whoname{display:none} .who #logout{display:block;margin:0;font-size:13px;white-space:nowrap} }
