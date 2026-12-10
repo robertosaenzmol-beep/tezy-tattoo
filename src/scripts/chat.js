@@ -1,4 +1,4 @@
-import { DB_ENABLED, submitRequest } from '../lib/db.js';
+import { DB_ENABLED, PHOTOS_ENABLED, submitRequest } from '../lib/db.js';
 /* Chat de presupuesto: un formulario guiado con forma de conversación.
    Primero las preguntas básicas (zona, tamaño, primer tatuaje, artista) y luego los detalles.
    El estilo de letra y el diseño se dejan al artista. Sin IA y sin coste por mensaje. */
@@ -116,8 +116,8 @@ if (root) {
     at('detalles');
     await say(small
       ? 'Ahora los detalles: escribe la palabra, fecha o símbolo y cuéntanos cualquier cosa importante. <span style="opacity:.75">La letra y el diseño los vemos contigo.</span>'
-      : 'Ahora los detalles: cuéntanos tu idea con tus palabras (qué quieres, si lo ves en black & grey o en color…). <span style="opacity:.75">No hace falta tenerlo claro.</span> Si tienes fotos de referencia, adjúntalas con el clip.');
-    const { v, files } = await askP({ placeholder: small ? 'Ej.: «Libertad» en la muñeca' : 'Ej.: retrato de mi abuela', multiline: true, attach: true, validate: (x) => (x.length < 2 ? 'Cuéntanos un poco más.' : '') });
+      : 'Ahora los detalles: cuéntanos tu idea con tus palabras (qué quieres, si lo ves en black & grey o en color…). <span style="opacity:.75">No hace falta tenerlo claro.</span>' + (PHOTOS_ENABLED ? ' Si tienes fotos de referencia, adjúntalas con el clip.' : ''));
+    const { v, files } = await askP({ placeholder: small ? 'Ej.: «Libertad» en la muñeca' : 'Ej.: retrato de mi abuela', multiline: true, attach: PHOTOS_ENABLED, validate: (x) => (x.length < 2 ? 'Cuéntanos un poco más.' : '') });
     S.idea = v; S.photos = files.length; S.files = files.raw || [];
     me(v, files.length ? `<div class="thumbs">${files.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : '');
 

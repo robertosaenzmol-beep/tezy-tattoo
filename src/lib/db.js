@@ -10,6 +10,8 @@ const config = {
   appId: env.PUBLIC_FIREBASE_APP_ID,
 };
 export const DB_ENABLED = Boolean(config.apiKey && config.projectId);
+// Las fotos necesitan Storage (plan Blaze). Sin bucket configurado, el chat no ofrece adjuntar fotos.
+export const PHOTOS_ENABLED = !DB_ENABLED || Boolean(config.storageBucket);
 const EMULATORS = env.PUBLIC_FIREBASE_EMULATORS === 'true';
 
 let ready;
@@ -49,7 +51,7 @@ export async function submitRequest(data, files = []) {
   const { db, storage, fs, st } = await fb();
   const ref = fs.doc(fs.collection(db, 'solicitudes'));
   const fotos = [];
-  for (const [i, file] of files.slice(0, 3).entries()) {
+  for (const [i, file] of (PHOTOS_ENABLED ? files : []).slice(0, 3).entries()) {
     const path = `solicitudes/${ref.id}/foto-${i + 1}.jpg`;
     await st.uploadBytes(st.ref(storage, path), await shrink(file), { contentType: 'image/jpeg' });
     fotos.push(path);
