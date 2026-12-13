@@ -94,10 +94,10 @@ export const MERCH = [
 
 // Preguntas frecuentes. Respuestas generales: confirmar con el estudio (señal, plazos, precios).
 export const FAQ = [
-  { q: '¿Cuánto cuesta un tatuaje?', a: 'Depende del tamaño, la zona y el nivel de detalle. Cuéntanos tu idea en el chat y te damos un precio cerrado antes de reservar, sin compromiso.' },
+  { q: '¿Cuánto cuesta un tatuaje?', a: 'Depende del tamaño, la zona y el nivel de detalle. Cuéntanos tu idea en el formulario de presupuesto y te damos un precio cerrado antes de reservar, sin compromiso.' },
   { q: '¿Cuánto tardáis en responder?', a: 'Un artista revisa cada solicitud y te contesta por WhatsApp con precio y fechas libres, normalmente en uno o dos días.' },
   { q: '¿Hay que dejar señal para reservar?', a: 'Sí. Para guardar tu fecha pedimos una señal que se descuenta del precio final. Te explicamos el importe al enviarte el presupuesto.' },
-  { q: '¿Podéis tatuar un diseño que traigo yo?', a: 'Claro. Adjunta tus referencias en el chat; el artista las adapta a tu piel y a la zona para que el resultado quede bien con los años.' },
+  { q: '¿Podéis tatuar un diseño que traigo yo?', a: 'Claro. Adjunta tus referencias en el formulario de presupuesto; el artista las adapta a tu piel y a la zona para que el resultado quede bien con los años.' },
   { q: 'Es mi primer tatuaje, ¿cómo va?', a: 'Te acompañamos en todo: elegimos juntos tamaño y zona, te explicamos la sesión y te damos los cuidados por escrito al terminar.' },
   { q: '¿Hay edad mínima?', a: 'Tatuamos a mayores de 18 años. El día de la cita te pediremos el DNI y firmarás el consentimiento informado.' },
   { q: '¿Cómo se cuida un tatuaje?', a: 'Te damos las indicaciones al terminar y te escribimos durante la curación por si tienes dudas. Lo básico: limpieza suave, crema y nada de sol ni piscina las primeras semanas.' },

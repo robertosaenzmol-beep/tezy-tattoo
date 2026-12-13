@@ -119,7 +119,7 @@ if (map && btn) btn.addEventListener('click', () => {
     opener = null;
   };
   // Foco al abrir: la primera respuesta o, si el bot aún escribe, el botón de cerrar
-  const focusIn = () => (chat.querySelector('#chat-comp .opt, #chat-comp .field') || chat.querySelector('.chat-min')).focus({ preventScroll: true });
+  const focusIn = () => (chat.querySelector('#chat-msgs .fopt, #chat-msgs .field, #chat-comp .fnext') || chat.querySelector('.chat-min')).focus({ preventScroll: true });
   chat.addEventListener('click', (e) => { if (!e.target.closest('.chat-min')) open(); }); // después de que el chat procese el clic
   chat.addEventListener('focusin', (e) => { if (!e.target.closest('.chat-min') && e.target.matches('textarea,input')) open(); });
   chat.querySelector('.chat-min').addEventListener('click', close);

@@ -1,205 +1,18 @@
 import { DB_ENABLED, PHOTOS_ENABLED, submitRequest } from '../lib/db.js';
-/* Chat de presupuesto: un formulario guiado con forma de conversación.
-   Primero las preguntas básicas (zona, tamaño, primer tatuaje, artista) y luego los detalles.
-   El estilo de letra y el diseño se dejan al artista. Sin IA y sin coste por mensaje. */
+/* Formulario de presupuesto por pasos: una pregunta por pantalla, con «Atrás» y repaso final.
+   Mismos datos que antes (se guardan igual en la base de datos). El diseño lo ve el artista con el cliente. */
 const root = document.getElementById('chat');
 if (root) {
-  const msgs = document.getElementById('chat-msgs');
-  const comp = document.getElementById('chat-comp');
+  const body = document.getElementById('chat-msgs');
+  const nav = document.getElementById('chat-comp');
   const prog = document.getElementById('chat-prog');
   const ARTISTS = JSON.parse(root.dataset.artists);
   const WA = root.dataset.wa;
   const ORIGIN = root.dataset.origin || 'Web';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const ICON = {
-    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z"/></svg>',
-    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7L9.9 17.8a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg>',
-  };
-  let S, run = 0;
-
-  const scroll = () => { msgs.scrollTop = msgs.scrollHeight; };
-  const setProg = (n, total) => { prog.style.width = total ? `${Math.round((n / total) * 100)}%` : '0'; };
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
-  async function bot(html, delay = 550) {
-    const my = run;
-    const t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>';
-    msgs.append(t); scroll(); await wait(delay); t.remove();
-    if (my !== run) return false;
-    const m = document.createElement('div'); m.className = 'msg bot'; m.innerHTML = html; msgs.append(m); scroll();
-    return true;
-  }
-  function me(text, extraHtml = '') { const m = document.createElement('div'); m.className = 'msg me'; m.innerHTML = esc(text) + extraHtml; msgs.append(m); scroll(); }
-  function note(html) { const m = document.createElement('div'); m.className = 'msg note'; m.innerHTML = html; msgs.append(m); scroll(); }
-  // Teclado: si el foco estaba en el compositor, no se pierde al cambiar de pregunta
-  let kbd = false;
-  addEventListener('keydown', (e) => { if (['Tab', 'Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) kbd = true; }, true);
-  addEventListener('pointerdown', () => { kbd = false; }, true);
-  msgs.tabIndex = -1;
-  function setComp(html) {
-    const had = comp.contains(document.activeElement) || document.activeElement === msgs;
-    if (had && !html) msgs.focus({ preventScroll: true });
-    comp.innerHTML = html; requestAnimationFrame(scroll);
-    if (html && kbd && (had || document.activeElement === document.body)) comp.querySelector('.opt, .field')?.focus({ preventScroll: true });
-  }
-  const err = (t) => { const e = comp.querySelector('.err'); if (e) e.textContent = t; };
-
-  comp.addEventListener('focusin', (e) => { if (e.target.matches('input,textarea')) setTimeout(() => e.target.scrollIntoView({ block: 'nearest' }), 300); });
-
-  /* ---------- Piezas del compositor ---------- */
-  function choose(options, onPick) {
-    setComp(`<div class="opts">${options.map(([v, l], i) => `<button type="button" class="opt" data-i="${i}">${esc(l)}</button>`).join('')}</div>`);
-    comp.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => { const [v, l] = options[+b.dataset.i]; setComp(''); onPick(v, l); }));
-  }
-  function ask({ placeholder, multiline = false, type = 'text', attach = false, validate, onSend, value = '' }) {
-    setComp(`<div class="row">
-      ${attach ? `<label class="attach" title="Adjuntar fotos">${ICON.clip}<input type="file" accept="image/*" multiple aria-label="Adjuntar fotos"></label>` : ''}
-      ${multiline ? `<textarea class="field" rows="1" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" enterkeyhint="send"></textarea>` : `<input class="field" type="${type}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" value="${esc(value)}" enterkeyhint="send" ${type === 'tel' ? 'inputmode="tel" autocomplete="tel"' : ''}>`}
-      <button type="button" class="send" aria-label="Enviar">${ICON.send}</button></div>
-      <div class="thumbs-pre opts"></div><div class="err" role="alert"></div>`);
-    const f = comp.querySelector('.field'); const files = []; files.raw = [];
-    if (multiline) f.addEventListener('input', () => { f.style.height = 'auto'; f.style.height = Math.min(f.scrollHeight, 140) + 'px'; });
-    if (attach) comp.querySelector('input[type=file]').addEventListener('change', (e) => {
-      for (const file of e.target.files) { if (files.length < 3 && file.type.startsWith('image/')) { files.push(URL.createObjectURL(file)); files.raw.push(file); } }
-      comp.querySelector('.thumbs-pre').innerHTML = files.map((u) => `<img src="${u}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:10px">`).join('') + (files.length ? `<span style="font-size:13px;align-self:center">${files.length}/3 fotos</span>` : '');
-    });
-    const go = () => { const v = f.value.trim(); const problem = validate ? validate(v, files) : (!v && 'Escribe algo para seguir.'); if (problem) return err(problem); setComp(''); onSend(v, files); };
-    comp.querySelector('.send').addEventListener('click', go);
-    f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
-    if (matchMedia('(hover:hover)').matches) f.focus({ preventScroll: true });
-  }
-
-  /* ---------- Inicio ---------- */
-  async function start(opts = {}) {
-    run++; msgs.innerHTML = ''; setComp(''); setProg(0, 0);
-    S = { path: null, artist: opts.artist || null, ref: opts.ref || null };
-    const hello = { Instagram: '¡Hola! Gracias por escribirnos desde Instagram. ', WhatsApp: '¡Hola! Gracias por escribirnos por WhatsApp. ' }[ORIGIN] || '¡Hola! ';
-    if (!(await bot(`${hello}Somos el equipo de Tezy. Te hacemos unas preguntas rápidas y te mandamos presupuesto.`, 300))) return;
-    if (S.ref) {
-      await bot(`Has elegido como referencia <b>${esc(S.ref.title)}</b>.<div class="thumbs"><img src="${esc(S.ref.src)}" alt=""></div>`);
-      return quote('A medida');
-    }
-    if (S.artist) { await bot(`Perfecto, se lo pasamos a <b>${esc(artistName(S.artist))}</b>.`); return quote('A medida'); }
-    await bot('¿Qué tienes en mente?');
-    choose([['m', 'Un diseño a medida'], ['s', 'Algo pequeño (palabra, fecha, símbolo)'], ['d', 'Solo tengo una duda']], (v, l) => {
-      me(l); if (v === 'd') faq(); else quote(v === 's' ? 'Pequeño' : 'A medida');
-    });
-  }
   const artistName = (id) => (ARTISTS.find(([i]) => i === id) || [null, 'el estudio'])[1];
-
-  /* ---------- Presupuesto: primero lo básico, después los detalles ---------- */
-  // Si el visitante reinicia el chat a mitad, el recorrido anterior se corta aquí
-  const say = async (h) => { if (!(await bot(h))) throw new Error('reinicio'); };
-  function quote(kind) { quoteFlow(kind).catch((e) => { if (e.message !== 'reinicio') console.error(e); }); }
-  async function quoteFlow(kind) {
-    S.path = kind; const small = kind === 'Pequeño';
-    const steps = ['zona', ...(small ? [] : ['tamano']), 'primero', ...(S.artist ? [] : ['artista']), 'detalles', 'nombre', 'contacto'];
-    const T = steps.length; const at = (k) => setProg(steps.indexOf(k) + 1, T);
-
-    at('zona'); await say('¿En qué zona del cuerpo?');
-    const zones = ['Antebrazo', 'Brazo', 'Muñeca', 'Mano o dedo', 'Pierna', 'Tobillo', 'Espalda', 'Pecho', 'Clavícula', 'Cuello o nuca', 'Detrás de la oreja', 'Otra'];
-    const zone = await pick(zones.map((z) => [z, z])); S.zone = zone;
-
-    if (!small) {
-      at('tamano'); await say('¿Qué tamaño más o menos?');
-      S.size = await pick([['s', 'Menos de 10 cm'], ['m', '10–20 cm'], ['l', 'Más de 20 cm'], ['xl', 'Pieza grande o manga']]);
-    } else S.size = 'Pequeño';
-
-    at('primero'); await say('¿Es tu primer tatuaje?');
-    S.first = await pick([['si', 'Sí, el primero'], ['no', 'No, ya tengo alguno']]);
-
-    if (!S.artist) {
-      at('artista'); await say('¿Con quién te gustaría tatuarte?');
-      const a = await pickRaw([['any', 'Me da igual'], ...ARTISTS]); S.artist = a === 'any' ? null : a;
-    }
-
-    at('detalles');
-    await say(small
-      ? 'Ahora los detalles: escribe la palabra, fecha o símbolo y cuéntanos cualquier cosa importante. <span style="opacity:.75">La letra y el diseño los vemos contigo.</span>'
-      : 'Ahora los detalles: cuéntanos tu idea con tus palabras (qué quieres, si lo ves en black & grey o en color…). <span style="opacity:.75">No hace falta tenerlo claro.</span>' + (PHOTOS_ENABLED ? ' Si tienes fotos de referencia, adjúntalas con el clip.' : ''));
-    const { v, files } = await askP({ placeholder: small ? 'Ej.: «Libertad» en la muñeca' : 'Ej.: retrato de mi abuela', multiline: true, attach: PHOTOS_ENABLED, validate: (x) => (x.length < 2 ? 'Cuéntanos un poco más.' : '') });
-    S.idea = v; S.photos = files.length; S.files = files.raw || [];
-    me(v, files.length ? `<div class="thumbs">${files.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : '');
-
-    at('nombre'); await say('¿Cómo te llamas?');
-    askName(() => contact(steps.indexOf('contacto') + 1, T));
-  }
-  // Versiones con promesa de las piezas del compositor
-  const pick = (options) => new Promise((res) => choose(options, (_, l) => { me(l); res(l); }));
-  const pickRaw = (options) => new Promise((res) => choose(options, (v, l) => { me(l); res(v); }));
-  const askP = (o) => new Promise((res) => ask({ ...o, onSend: (v, files) => res({ v, files }) }));
-  function askName(then) {
-    ask({ placeholder: 'Tu nombre', type: 'text', validate: (v) => (v.length < 2 ? 'Escribe tu nombre.' : ''), onSend: (v) => { S.name = v; me(v); then(); } });
-  }
-  async function contact(n, T) {
-    setProg(n, T);
-    await say(`Encantados, ${esc(S.name.split(' ')[0])}. Déjanos tu WhatsApp y tu email: te escribimos por WhatsApp y te mandamos copia del presupuesto por email.`);
-    setComp(`<div class="cfields">
-        <label><span>WhatsApp</span><input class="field" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="600 000 000"></label>
-        <label><span>Email</span><input class="field" type="email" autocomplete="email" enterkeyhint="done" placeholder="tu@email.com"></label>
-      </div>
-      <div class="consent">
-        <label><input type="checkbox" name="adult"><span>Tengo 18 años o más</span></label>
-        <label><input type="checkbox" name="privacy"><span>Acepto la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a></span></label>
-      </div>
-      <button type="button" class="send wide">Continuar ${ICON.send}</button>
-      <div class="err" role="alert"></div>`);
-    const [tel, mail] = comp.querySelectorAll('.field');
-    const adult = comp.querySelector('[name=adult]'), privacy = comp.querySelector('[name=privacy]');
-    [adult, privacy].forEach((c) => c.addEventListener('change', () => err('')));
-    const go = () => {
-      const t1 = tel.value.trim(), m1 = mail.value.trim();
-      if (t1.replace(/\D/g, '').length < 9) { tel.focus(); return err('Revisa el WhatsApp: necesitamos 9 cifras.'); }
-      if (!/^\S+@\S+\.\S+$/.test(m1)) { mail.focus(); return err('Revisa el email.'); }
-      if (!adult.checked) { adult.focus(); return err('Para pedir presupuesto tienes que tener 18 años o más.'); }
-      if (!privacy.checked) { privacy.focus(); return err('Marca la casilla de la política de privacidad para seguir.'); }
-      S.phone = t1; S.email = m1; S.adult = true; S.privacy = true; setComp(''); me(`${t1} · ${m1}`); summary();
-    };
-    comp.querySelector('.send').addEventListener('click', go);
-    tel.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mail.focus(); } });
-    mail.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    if (matchMedia('(hover:hover)').matches) tel.focus({ preventScroll: true });
-  }
-  async function summary() {
-    setProg(1, 1);
-    const rows = [['Origen', ORIGIN], ['Tipo', S.path], ['Zona', S.zone], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size]]), ['Primer tatuaje', S.first.startsWith('Sí') ? 'Sí' : 'No'], ['Artista', S.artist ? artistName(S.artist) : 'Me da igual'],
-      ['Detalles', S.idea], ['Fotos', S.photos ? `${S.photos} adjunta${S.photos > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna')], ['Nombre', S.name], ['WhatsApp', S.phone], ['Email', S.email], ['Consentimiento', S.adult && S.privacy ? 'Sí' : 'No']];
-    await bot(`Repasamos:<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;font-size:14px">${rows.map(([k, v]) => `<span style="opacity:.7">${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>`);
-    choose([['ok', 'Enviar solicitud'], ['re', 'Empezar de nuevo']], (v) => { if (v === 're') return start(); done(); });
-  }
-  // Lo que se guarda en la base de datos (mismo formato que validan las reglas)
-  function record() {
-    const ref = S.ref ? { titulo: String(S.ref.title || '').slice(0, 120), src: String(S.ref.src || '').slice(0, 300) } : null;
-    return {
-      origen: ORIGIN, tipo: S.path, zona: S.zone, tamano: S.path === 'Pequeño' ? null : S.size,
-      primerTatuaje: S.first.startsWith('Sí'), artistaPedido: S.artist || null,
-      detalles: S.idea, referencia: ref, nombre: S.name, whatsapp: S.phone, email: S.email,
-      consentimiento: { mayorEdad: S.adult === true, privacidad: S.privacy === true },
-    };
-  }
-  async function done() {
-    me('Enviar solicitud');
-    if (DB_ENABLED) {
-      setComp('<p class="note" style="text-align:center">Enviando tu solicitud…</p>');
-      try { await submitRequest(record(), S.files || []); }
-      catch (e) {
-        console.error(e); setComp('');
-        await bot('Vaya, no hemos podido enviarla. Revisa tu conexión y vuelve a intentarlo.');
-        return choose([['ok', 'Reintentar'], ['re', 'Empezar de nuevo']], (v) => (v === 're' ? start() : done()));
-      }
-      setComp('');
-    }
-    await bot(`¡Recibido, ${esc(S.name.split(' ')[0])}! Un artista revisa tu idea y te escribe por WhatsApp. La copia del presupuesto te llega a ${esc(S.email)}.`, 700);
-    if (!DB_ENABLED) note(`Demo: en la versión real esta solicitud llega al momento al panel del estudio, etiquetada como <b>${esc(ORIGIN)}</b>.`);
-    const isBot = root.classList.contains('bot');
-    const after = () => choose([[isBot ? 'web' : 'close', isBot ? 'Ver trabajos del estudio' : 'Volver a la web'], ['re', 'Enviar otra idea']], (v) => {
-      if (v === 're') return start();
-      if (isBot) location.href = '/trabajos/'; else { after(); setTimeout(() => root.querySelector('.chat-min')?.click()); }
-    });
-    after();
-  }
-
-  /* ---------- Dudas ---------- */
+  const ZONES = ['Antebrazo', 'Brazo', 'Muñeca', 'Mano o dedo', 'Pierna', 'Tobillo', 'Espalda', 'Pecho', 'Clavícula', 'Cuello o nuca', 'Detrás de la oreja', 'Otra'];
+  const SIZES = ['Menos de 10 cm', '10–20 cm', 'Más de 20 cm', 'Pieza grande o manga'];
   const FAQ = [
     ['¿Cuánto cuesta un tatuaje?', 'Depende del tamaño, el detalle y las sesiones. Por eso te damos un presupuesto cerrado para tu idea, sin compromiso.'],
     ['¿Hay que dejar señal?', 'Para reservar fecha se deja una señal que se descuenta del precio final. Te contamos el importe con el presupuesto.'],
@@ -207,25 +20,208 @@ if (root) {
     ['¿Hacéis piercing?', 'Sí, también hacemos piercing. Escríbenos y te contamos.'],
     ['¿Dónde estáis?', 'En la Av. de Guadarrama, 4, en San Sebastián de los Reyes.'],
   ];
-  async function faq() {
-    S.path = 'Duda'; setProg(0, 0);
-    await bot('Claro, ¿qué quieres saber?');
-    const menu = () => choose([...FAQ.map(([q], i) => [i, q]), ['p', 'Quiero pedir presupuesto'], ['h', 'Hablar con una persona']], async (v, l) => {
-      me(l);
-      if (v === 'p') return quote('A medida');
-      if (v === 'h') {
-        await bot(`Te atendemos por WhatsApp: <a class="link" style="font-size:13px" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola Tezy, tengo una pregunta.')}" target="_blank" rel="noopener">abrir WhatsApp</a>`);
-        return menu();
-      }
-      await bot(FAQ[v][1]); menu();
+  let S, steps = [], i = 0, sending = false;
+
+  /* ---------- Pasos ---------- */
+  function plan() {
+    const small = S.path === 'Pequeño';
+    steps = ['zona', ...(small ? [] : ['tamano']), 'primero', ...(S.presetArtist ? [] : ['artista']), 'idea', 'datos', 'repaso'];
+  }
+  function start(opts = {}) {
+    S = { path: null, artist: opts.artist || null, presetArtist: !!opts.artist, ref: opts.ref || null, files: [], previews: [] };
+    sending = false;
+    if (S.ref || S.artist) { S.path = 'A medida'; plan(); i = 0; return draw(); }
+    steps = []; i = -1; draw();
+  }
+
+  function setProg() {
+    const n = steps.length, k = Math.max(0, i);
+    prog.style.width = i < 0 ? '0' : `${Math.round(((k + (steps[k] === 'fin' ? 1 : 0)) / Math.max(1, n - 1)) * 100)}%`;
+  }
+  const count = () => (i >= 0 && steps[i] !== 'repaso' && steps[i] !== 'fin' ? `<p class="fcount">Paso ${i + 1} de ${steps.length - 1}</p>` : '');
+  const opts = (list, cur, cls = '') => `<div class="fgrid ${cls}">${list.map(([v, l], k) => `<button type="button" class="fopt${v === cur ? ' on' : ''}" data-k="${k}">${esc(l)}</button>`).join('')}</div>`;
+
+  function screen(html, navHtml = '') {
+    const intro = i === 0 && S.ref && steps[0] !== 'idea' ? `<div class="fref"><img src="${esc(S.ref.src)}" alt=""><span>Referencia elegida<b>${esc(S.ref.title)}</b></span></div>`
+      : i === 0 && S.presetArtist ? `<p class="fhint">Se lo pasamos a <b>${esc(artistName(S.artist))}</b>.</p>` : '';
+    body.innerHTML = `<div class="fstep">${count()}${intro}${html}</div>`;
+    nav.innerHTML = navHtml;
+    body.scrollTop = 0; setProg();
+    const first = body.querySelector('.fopt.on, .fopt, .field');
+    if (first && matchMedia('(hover:hover)').matches && !first.matches('.fopt')) first.focus({ preventScroll: true });
+  }
+  const backBtn = () => (i > 0 || (i === 0 && !S.presetArtist && !S.ref) ? '<button type="button" class="fback">‹ Atrás</button>' : '');
+  function bindNav(onNext) {
+    nav.querySelector('.fback')?.addEventListener('click', back);
+    nav.querySelector('.fnext')?.addEventListener('click', onNext);
+  }
+  function back() { if (i <= 0) { start(); return; } i--; draw(); }
+  function next() { i++; draw(); }
+  // Opción única: se marca y pasa sola al siguiente paso
+  function bindPick(list, set) {
+    body.querySelectorAll('.fopt').forEach((b) => b.addEventListener('click', () => {
+      body.querySelectorAll('.fopt').forEach((x) => x.classList.toggle('on', x === b));
+      set(list[+b.dataset.k][0], list[+b.dataset.k][1]);
+      setTimeout(next, 220);
+    }));
+  }
+  const err = (t) => { const e = nav.querySelector('.err') || body.querySelector('.err'); if (e) e.textContent = t; };
+
+  function draw() {
+    if (i < 0) return intro();
+    const k = steps[i];
+    if (k === 'zona') {
+      screen(`<h3 class="fq">¿En qué zona del cuerpo?</h3>${opts(ZONES.map((z) => [z, z]), S.zone, 'fgrid--3')}`, backBtn());
+      bindNav(); bindPick(ZONES.map((z) => [z, z]), (v) => { S.zone = v; });
+    } else if (k === 'tamano') {
+      screen(`<h3 class="fq">¿Qué tamaño, más o menos?</h3><p class="fhint">No hace falta que sea exacto.</p>${opts(SIZES.map((z) => [z, z]), S.size)}`, backBtn());
+      bindNav(); bindPick(SIZES.map((z) => [z, z]), (v) => { S.size = v; });
+    } else if (k === 'primero') {
+      const L = [['si', 'Sí, es el primero'], ['no', 'No, ya tengo alguno']];
+      screen(`<h3 class="fq">¿Es tu primer tatuaje?</h3>${opts(L, S.first)}`, backBtn());
+      bindNav(); bindPick(L, (v) => { S.first = v; });
+    } else if (k === 'artista') {
+      const L = [['any', 'Me da igual'], ...ARTISTS];
+      screen(`<h3 class="fq">¿Con quién te gustaría tatuarte?</h3>${opts(L, S.artist || (S.artistAsked ? 'any' : null))}`, backBtn());
+      bindNav(); bindPick(L, (v) => { S.artist = v === 'any' ? null : v; S.artistAsked = true; });
+    } else if (k === 'idea') idea();
+    else if (k === 'datos') datos();
+    else if (k === 'repaso') repaso();
+    else if (k === 'fin') fin();
+  }
+
+  /* ---------- Inicio: qué tienes en mente ---------- */
+  function intro() {
+    const hello = { Instagram: 'Gracias por escribirnos desde Instagram. ', WhatsApp: 'Gracias por escribirnos por WhatsApp. ' }[ORIGIN] || '';
+    const L = [['m', 'Un diseño a medida'], ['s', 'Algo pequeño (palabra, fecha, símbolo)'], ['d', 'Solo tengo una duda']];
+    screen(`<p class="fhint">${hello}Te pedimos lo justo en unos pasos y te mandamos presupuesto por WhatsApp.</p>
+      <h3 class="fq">¿Qué tienes en mente?</h3>${opts(L, null)}`);
+    body.querySelectorAll('.fopt').forEach((b) => b.addEventListener('click', () => {
+      const v = L[+b.dataset.k][0];
+      b.classList.add('on');
+      setTimeout(() => {
+        if (v === 'd') return dudas();
+        S.path = v === 's' ? 'Pequeño' : 'A medida'; plan(); i = 0; draw();
+      }, 220);
+    }));
+  }
+
+  /* ---------- Tu idea ---------- */
+  function idea() {
+    const small = S.path === 'Pequeño';
+    const lead = S.ref ? `<div class="fref"><img src="${esc(S.ref.src)}" alt=""><span>Referencia elegida<b>${esc(S.ref.title)}</b></span></div>` : '';
+    screen(`${lead}<h3 class="fq">${small ? '¿Qué quieres tatuarte?' : 'Cuéntanos tu idea'}</h3>
+      <p class="fhint">${small ? 'Escribe la palabra, fecha o símbolo. La letra y el diseño los vemos contigo.' : 'Con tus palabras: qué quieres, si lo ves en black & grey o en color… No hace falta tenerlo claro.'}</p>
+      <textarea class="field farea" rows="4" placeholder="${small ? 'Ej.: «Libertad» en la muñeca' : 'Ej.: retrato de mi abuela'}" aria-label="Tu idea">${esc(S.idea || '')}</textarea>
+      ${PHOTOS_ENABLED ? `<label class="fphotos"><input type="file" accept="image/*" multiple aria-label="Añadir fotos de referencia"><span>＋ Añadir fotos de referencia <small>(opcional, hasta 3)</small></span></label><div class="fthumbs">${S.previews.map((u) => `<img src="${u}" alt="">`).join('')}</div>` : ''}
+      <p class="err" role="alert"></p>`,
+      `${backBtn()}<button type="button" class="fnext">Siguiente</button>`);
+    const t = body.querySelector('.farea');
+    t.addEventListener('input', () => { S.idea = t.value; err(''); });
+    body.querySelector('input[type=file]')?.addEventListener('change', (e) => {
+      for (const f of e.target.files) if (S.files.length < 3 && f.type.startsWith('image/')) { S.files.push(f); S.previews.push(URL.createObjectURL(f)); }
+      body.querySelector('.fthumbs').innerHTML = S.previews.map((u) => `<img src="${u}" alt="">`).join('');
     });
-    menu();
+    bindNav(() => { S.idea = t.value.trim(); if (S.idea.length < 2) { t.focus(); return err('Cuéntanos un poco más.'); } next(); });
+    if (matchMedia('(hover:hover)').matches) t.focus({ preventScroll: true });
+  }
+
+  /* ---------- Tus datos ---------- */
+  function datos() {
+    screen(`<h3 class="fq">¿Cómo te contactamos?</h3><p class="fhint">Te escribimos por WhatsApp y te mandamos copia del presupuesto por email.</p>
+      <div class="cfields">
+        <label><span>Nombre</span><input class="field" name="name" autocomplete="given-name" value="${esc(S.name || '')}" placeholder="Tu nombre"></label>
+        <label><span>WhatsApp</span><input class="field" name="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(S.phone || '')}" placeholder="600 000 000"></label>
+        <label><span>Email</span><input class="field" name="mail" type="email" autocomplete="email" value="${esc(S.email || '')}" placeholder="tu@email.com"></label>
+      </div>
+      <div class="consent">
+        <label><input type="checkbox" name="adult" ${S.adult ? 'checked' : ''}><span>Tengo 18 años o más</span></label>
+        <label><input type="checkbox" name="privacy" ${S.privacy ? 'checked' : ''}><span>Acepto la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a></span></label>
+      </div><p class="err" role="alert"></p>`,
+      `${backBtn()}<button type="button" class="fnext">Revisar solicitud</button>`);
+    const f = (n) => body.querySelector(`[name=${n}]`);
+    body.addEventListener('input', () => err(''), { once: true });
+    bindNav(() => {
+      const name = f('name').value.trim(), tel = f('tel').value.trim(), mail = f('mail').value.trim();
+      if (name.length < 2) { f('name').focus(); return err('Escribe tu nombre.'); }
+      if (tel.replace(/\D/g, '').length < 9) { f('tel').focus(); return err('Revisa el WhatsApp: necesitamos 9 cifras.'); }
+      if (!/^\S+@\S+\.\S+$/.test(mail)) { f('mail').focus(); return err('Revisa el email.'); }
+      if (!f('adult').checked) { f('adult').focus(); return err('Para pedir presupuesto tienes que tener 18 años o más.'); }
+      if (!f('privacy').checked) { f('privacy').focus(); return err('Marca la casilla de la política de privacidad para seguir.'); }
+      Object.assign(S, { name, phone: tel, email: mail, adult: true, privacy: true }); next();
+    });
+  }
+
+  /* ---------- Repaso con «Cambiar» ---------- */
+  function repaso() {
+    const go = (k) => steps.indexOf(k);
+    const rows = [
+      ['Zona', S.zone, 'zona'], ...(S.path === 'Pequeño' ? [] : [['Tamaño', S.size, 'tamano']]),
+      ['Primer tatuaje', S.first === 'si' ? 'Sí' : 'No', 'primero'],
+      ['Artista', S.artist ? artistName(S.artist) : 'Me da igual', S.presetArtist ? null : 'artista'],
+      ['Tu idea', S.idea, 'idea'],
+      ['Fotos', S.files.length ? `${S.files.length} adjunta${S.files.length > 1 ? 's' : ''}` : (S.ref ? `Referencia: ${S.ref.title}` : 'Ninguna'), 'idea'],
+      ['Contacto', `${S.name} · ${S.phone} · ${S.email}`, 'datos'],
+    ];
+    screen(`<h3 class="fq">Revisa tu solicitud</h3>
+      <dl class="fsum">${rows.map(([k, v, s]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd>${s ? `<button type="button" class="flink" data-go="${go(s)}">Cambiar</button>` : ''}</div>`).join('')}</dl>
+      <p class="err" role="alert"></p>`,
+      `${backBtn()}<button type="button" class="fnext">Enviar solicitud</button>`);
+    body.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { i = +b.dataset.go; draw(); }));
+    bindNav(send);
+  }
+
+  // Lo que se guarda en la base de datos (mismo formato que validan las reglas)
+  function record() {
+    const ref = S.ref ? { titulo: String(S.ref.title || '').slice(0, 120), src: String(S.ref.src || '').slice(0, 300) } : null;
+    return {
+      origen: ORIGIN, tipo: S.path, zona: S.zone, tamano: S.path === 'Pequeño' ? null : S.size,
+      primerTatuaje: S.first === 'si', artistaPedido: S.artist || null,
+      detalles: S.idea, referencia: ref, nombre: S.name, whatsapp: S.phone, email: S.email,
+      consentimiento: { mayorEdad: S.adult === true, privacidad: S.privacy === true },
+    };
+  }
+  async function send() {
+    if (sending) return;
+    const btn = nav.querySelector('.fnext');
+    if (DB_ENABLED) {
+      sending = true; btn.disabled = true; btn.textContent = 'Enviando…';
+      try { await submitRequest(record(), S.files); }
+      catch (e) {
+        console.error(e); sending = false; btn.disabled = false; btn.textContent = 'Reintentar';
+        return err('No hemos podido enviarla. Revisa tu conexión y vuelve a intentarlo.');
+      }
+    }
+    steps.push('fin'); i = steps.length - 1; draw();
+  }
+
+  /* ---------- Enviada ---------- */
+  function fin() {
+    const isBot = root.classList.contains('bot');
+    screen(`<div class="fdone"><span class="fdone__ok">✓</span><h3 class="fq">¡Recibido, ${esc(S.name.split(' ')[0])}!</h3>
+      <p class="fhint">Un artista revisa tu idea y te escribe por WhatsApp con precio y fechas libres. La copia del presupuesto te llega a <b>${esc(S.email)}</b>.</p>
+      ${DB_ENABLED ? '' : `<p class="fdemo">Demo: en la versión real esta solicitud llega al momento al panel del estudio, etiquetada como <b>${esc(ORIGIN)}</b>.</p>`}</div>`,
+      `<button type="button" class="fback" data-again>Enviar otra idea</button><a class="fnext" href="${isBot ? '/trabajos/' : '#trabajos'}" ${isBot ? '' : 'data-close'}>${isBot ? 'Ver trabajos' : 'Volver a la web'}</a>`);
+    prog.style.width = '100%';
+    nav.querySelector('[data-again]').addEventListener('click', () => start());
+    nav.querySelector('[data-close]')?.addEventListener('click', (e) => { e.preventDefault(); root.querySelector('.chat-min')?.click(); });
+  }
+
+  /* ---------- Dudas ---------- */
+  function dudas() {
+    i = -1; prog.style.width = '0';
+    body.innerHTML = `<div class="fstep"><h3 class="fq">Preguntas frecuentes</h3>
+      <div class="ffaq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+      <p class="fhint">¿No está tu duda? <a class="link" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola Tezy, tengo una pregunta.')}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p></div>`;
+    nav.innerHTML = '<button type="button" class="fback">‹ Atrás</button><button type="button" class="fnext">Pedir presupuesto</button>';
+    nav.querySelector('.fback').addEventListener('click', () => start());
+    nav.querySelector('.fnext').addEventListener('click', () => { S.path = 'A medida'; plan(); i = 0; draw(); });
   }
 
   /* ---------- Entradas desde otras partes de la web ---------- */
   document.querySelectorAll('[data-artist]').forEach((b) => b.addEventListener('click', () => start({ artist: b.dataset.artist })));
   let ref = null;
   try { ref = JSON.parse(sessionStorage.getItem('tezy-ref') || 'null'); sessionStorage.removeItem('tezy-ref'); } catch (e) { /* sin almacenamiento */ }
-  if (ref) root.dataset.autoOpen = '1'; // viene de «Quiero algo así»: el chat se abre directamente
+  if (ref) root.dataset.autoOpen = '1'; // viene de «Quiero algo así»: el formulario se abre directamente
   start(ref ? { ref } : {});
 }

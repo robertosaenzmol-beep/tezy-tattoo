@@ -1,5 +1,5 @@
 ---
-// Chat de presupuesto. framed: dentro de un móvil (web). Sin marco: página de bot (/ig, /wa).
+// Formulario de presupuesto por pasos. framed: dentro de un móvil (web). Sin marco: página de bot (/ig, /wa).
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-tezy.jpg';
 import { ARTISTS, STUDIO } from '../data/site.js';
@@ -9,15 +9,15 @@ const artists = JSON.stringify(ARTISTS.map((a) => [a.id, a.name]));
 ---
 {framed ? (
   <div class="phone-wrap">
-    <div class="phone" aria-label="Chat de presupuesto">
+    <div class="phone" aria-label="Formulario de presupuesto">
       <span class="phone-btn b1" aria-hidden="true"></span><span class="phone-btn b2" aria-hidden="true"></span><span class="phone-btn b3" aria-hidden="true"></span>
       <div class="screen">
         <div class="sbar" aria-hidden="true"><b>9:41</b><span class="island"></span><span class="sicons"><i></i><i></i><i></i><em></em></span></div>
         <div class="chat" id="chat" data-artists={artists} data-wa={STUDIO.whatsappNumber} data-origin={origin}>
           <div class="chat-top">
             <Image src={logo} alt="" width={72} height={72} />
-            <div><b>Tezy Tattoo</b><small><span class="dot"></span> Te responde un artista del estudio</small></div>
-            <button class="chat-min" type="button" aria-label="Cerrar chat"><Icon name="close" /></button>
+            <div><b>Tezy Tattoo</b><small><span class="dot"></span> Pide tu presupuesto en unos pasos</small></div>
+            <button class="chat-min" type="button" aria-label="Cerrar formulario"><Icon name="close" /></button>
           </div>
           <div class="prog" aria-hidden="true"><i id="chat-prog"></i></div>
           <div class="msgs" id="chat-msgs" aria-live="polite"></div>
@@ -25,13 +25,13 @@ const artists = JSON.stringify(ARTISTS.map((a) => [a.id, a.name]));
         </div>
       </div>
     </div>
-    <p class="phone-hint" aria-hidden="true"><span class="tap"></span>Toca una respuesta para empezar</p>
+    <p class="phone-hint" aria-hidden="true"><span class="tap"></span>Toca una opción para empezar</p>
   </div>
 ) : (
   <div class="chat bot" id="chat" data-artists={artists} data-wa={STUDIO.whatsappNumber} data-origin={origin}>
     <div class="chat-top">
       <Image src={logo} alt="" width={72} height={72} />
-      <div><b>Tezy Tattoo</b><small><span class="dot"></span> Te responde un artista del estudio</small></div>
+      <div><b>Tezy Tattoo</b><small><span class="dot"></span> Pide tu presupuesto en unos pasos</small></div>
       <a class="bot-web" href="/">Ver la web <Icon name="arrow" /></a>
     </div>
     <div class="prog" aria-hidden="true"><i id="chat-prog"></i></div>
